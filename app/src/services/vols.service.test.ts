@@ -19,13 +19,19 @@ describe('vols', () => {
       escadron: 'CHASSE',
       tag: '',
       indicatif: 'SNAF12',
+      immatriculation: '6V-ONE',
       aeronef: '',
       mission: '',
       depart: 'GOOY',
       arrivee: 'GOGS',
       h_dep: '1350',
+      h_att: '1520',
     }
     expect(validerVol(ok)).toEqual({})
-    expect(Object.keys(validerVol({ ...ok, depart: 'GOO', h_dep: 'x' }))).toEqual(['depart', 'h_dep'])
+    expect(Object.keys(validerVol({ ...ok, depart: 'GOO', h_dep: 'x', immatriculation: '' }))).toEqual([
+      'depart',
+      'immatriculation',
+      'h_dep',
+    ])
   })
 })

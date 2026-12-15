@@ -33,6 +33,7 @@ describe('redigerReleve', () => {
             escadron: 'CHASSE',
             tag: '',
             indicatif: 'SNAF12',
+            immatriculation: '',
             aeronef: '',
             mission: '',
             depart: 'GOOY',

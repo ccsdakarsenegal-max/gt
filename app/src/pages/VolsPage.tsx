@@ -30,11 +30,13 @@ function FormulaireVol({ onFini }: { onFini: () => void }) {
       escadron: v('escadron'),
       tag: v('tag'),
       indicatif: v('indicatif').toUpperCase(),
+      immatriculation: v('immatriculation').toUpperCase(),
       aeronef: v('aeronef'),
       mission: v('mission'),
       depart: v('depart').toUpperCase(),
       arrivee: v('arrivee').toUpperCase(),
       h_dep: v('h_dep'),
+      h_att: v('h_att'),
     }
     const err = validerVol(vol)
     setErreurs(err)
@@ -48,7 +50,14 @@ function FormulaireVol({ onFini }: { onFini: () => void }) {
         <h2 className="text-base font-semibold">Nouveau vol · {jourUtc()}</h2>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <Input name="indicatif" label="Indicatif" autoCapitalize="characters" error={erreurs.indicatif} />
+          <Input
+            name="immatriculation"
+            label="Immatriculation"
+            autoCapitalize="characters"
+            error={erreurs.immatriculation}
+          />
           <Input name="h_dep" label="H/DEP (Z)" inputMode="numeric" placeholder="1350" error={erreurs.h_dep} />
+          <Input name="h_att" label="H/ATT (Z)" inputMode="numeric" placeholder="1520" error={erreurs.h_att} />
           <Input
             name="depart"
             label="Départ"
@@ -104,7 +113,7 @@ function CarteVol({ v }: { v: Vol }) {
         <div className="min-w-0">
           <p className={cn('font-mono text-lg font-bold', annule && 'line-through')}>{v.indicatif}</p>
           <p className="truncate text-xs text-text-muted">
-            {[v.escadron, v.aeronef, v.mission].filter(Boolean).join(' · ')}
+            {[v.immatriculation, v.escadron, v.aeronef, v.mission].filter(Boolean).join(' · ')}
           </p>
         </div>
         <div className="flex flex-wrap justify-end gap-1.5">
@@ -116,6 +125,12 @@ function CarteVol({ v }: { v: Vol }) {
       </div>
       <p className="font-mono text-sm">
         {v.depart} → {v.arrivee} · H/DEP <strong>{v.h_dep.slice(0, 5).replace(':', '')}Z</strong>
+        {v.h_att && (
+          <>
+            {' '}
+            · H/ATT <strong>{v.h_att.slice(0, 5).replace(':', '')}Z</strong>
+          </>
+        )}
       </p>
       <div className="grid grid-cols-2 gap-2">
         <label className="space-y-1 text-xs font-semibold text-text-muted">
