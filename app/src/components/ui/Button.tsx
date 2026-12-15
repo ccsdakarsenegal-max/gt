@@ -5,8 +5,8 @@ import { Loader } from './Loader'
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-brand text-brand-foreground hover:bg-[#27272a]',
-  secondary: 'bg-muted text-text hover:bg-[#e4e4e7]',
+  primary: 'bg-brand text-brand-foreground hover:bg-brand-hover',
+  secondary: 'bg-muted text-text hover:bg-border-strong',
   ghost: 'text-text hover:bg-muted',
   danger: 'bg-danger text-white hover:brightness-110',
 }

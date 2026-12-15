@@ -4,7 +4,7 @@ import { MessageErreur } from './Alerte'
 
 // Pas de bordure : fond gris, contour noir au focus ; en erreur, contour rouge + message.
 const CHAMP =
-  'h-12 w-full rounded-control bg-muted px-3.5 text-base text-text outline-none transition focus:bg-surface focus:shadow-[inset_0_0_0_2px_#0a0a0a]'
+  'h-12 w-full rounded-control bg-muted px-3.5 text-base text-text outline-none transition focus:bg-surface focus:shadow-[inset_0_0_0_2px_var(--color-brand)]'
 const CHAMP_ERREUR = 'bg-surface shadow-[inset_0_0_0_2px_var(--color-danger)]'
 
 type Commun = { label: string; error?: string; hint?: string }

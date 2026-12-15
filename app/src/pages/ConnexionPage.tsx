@@ -54,7 +54,7 @@ export function ConnexionPage() {
         <div className="mt-auto flex flex-col items-center gap-3.5 md:mt-6">
           <Link
             to="/demande-acces"
-            className="flex h-13 w-full items-center justify-center rounded-control bg-muted text-[15px] font-semibold hover:bg-[#e4e4e7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className="flex h-13 w-full items-center justify-center rounded-control bg-muted text-[15px] font-semibold hover:bg-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             Demander un accès
           </Link>

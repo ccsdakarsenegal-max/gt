@@ -116,7 +116,7 @@ export function DemandeAccesPage() {
                     className={cn(
                       'flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[10px] font-mono text-sm font-semibold transition',
                       'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand',
-                      coche ? 'bg-brand text-brand-foreground' : 'bg-muted text-[#52525b]',
+                      coche ? 'bg-brand text-brand-foreground' : 'bg-muted text-text-soft',
                     )}
                   >
                     <input

@@ -95,3 +95,22 @@ export const useSignerReleve = () =>
   useEcriture((contenu: string) => releveService.signer(contenu), ['releves'], cles.postes)
 export const usePrendreConnaissance = () =>
   useEcriture((id: string) => releveService.prendreConnaissance(id), ['releves'])
+
+/** Précharge les données d'un écran au survol (ou focus) de son lien. */
+export function usePrefetch() {
+  const qc = useQueryClient()
+  const parEcran: Record<string, Parameters<typeof qc.prefetchQuery>[0]> = {
+    '/': { queryKey: cles.postes, queryFn: postesService.lister },
+    '/poste': { queryKey: cles.postes, queryFn: postesService.lister },
+    '/vols': { queryKey: cles.vols, queryFn: () => volsService.duJour() },
+    '/radios': { queryKey: cles.radios, queryFn: radiosService.lister },
+    '/journal': { queryKey: cles.journal, queryFn: () => journalService.lister() },
+    '/releve': { queryKey: ['releves'], queryFn: releveService.recentes },
+    '/admin': { queryKey: ['comptes'], queryFn: adminService.comptes },
+    '/detresse': { queryKey: ['detresses'], queryFn: detresseService.recentes },
+  }
+  return (ecran: string) => {
+    const q = parEcran[ecran]
+    if (q) void qc.prefetchQuery({ ...q, staleTime: 10_000 })
+  }
+}

@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
-import { Navigate, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { ErrorState, Skeleton } from '@/components/ui'
 import { cn } from '@/lib/cn'
 import { heureZ } from '@/lib/temps'
-import { useDeconnexion, useDetresses, useMoi, usePostes } from '@/hooks/useSalle'
+import { useDeconnexion, useDetresses, useMoi, usePostes, usePrefetch } from '@/hooks/useSalle'
+import { useReveal } from '@/hooks/useReveal'
 import { ICONES } from './Icones'
 
 type Lien = { to: string; nom: string; court: string; icone: keyof typeof ICONES; mobile: boolean }
@@ -56,6 +57,10 @@ export function AppLayout() {
   const detresses = useDetresses()
   const postes = usePostes()
   const enDetresse = detresses.data?.find((d) => !d.close_le)
+  const precharger = usePrefetch()
+  const { pathname } = useLocation()
+  const contenu = useRef<HTMLDivElement>(null)
+  useReveal(contenu, [pathname, !!moi.data])
 
   if (moi.isPending)
     return (
@@ -91,9 +96,9 @@ export function AppLayout() {
         </div>
         <NavLink
           to="/detresse"
-          className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-brand px-3.5 text-xs font-bold tracking-[0.08em] text-brand-foreground md:h-10 md:gap-2.5 md:px-[18px] md:text-[13px]"
+          className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-brand px-3.5 text-xs font-bold hover:bg-brand-hover tracking-[0.08em] text-brand-foreground md:h-10 md:gap-2.5 md:px-[18px] md:text-[13px]"
         >
-          <span aria-hidden className="size-[7px] rounded-full bg-white md:size-2" />
+          <span aria-hidden className={cn('size-[7px] rounded-full bg-white md:size-2', enDetresse && 'battement')} />
           DÉTRESSE
         </NavLink>
       </header>
@@ -102,8 +107,9 @@ export function AppLayout() {
         <NavLink
           to="/detresse"
           role="alert"
-          className="block bg-danger px-4 py-2.5 text-center text-sm font-bold text-white"
+          className="flex items-center justify-center gap-2 bg-danger px-4 py-2.5 text-center text-sm font-bold text-white hover:brightness-110"
         >
+          <span aria-hidden className="battement size-2 shrink-0 rounded-full bg-white" />
           DÉTRESSE EN COURS depuis {heureZ(enDetresse.ouverte_le)} — ouvrir la check-list
         </NavLink>
       )}
@@ -118,10 +124,12 @@ export function AppLayout() {
               key={l.to}
               to={l.to}
               end
+              onMouseEnter={() => precharger(l.to)}
+              onFocus={() => precharger(l.to)}
               className={({ isActive }) =>
                 cn(
                   'flex h-10 items-center gap-3 rounded-[10px] px-3 text-sm font-medium transition',
-                  isActive ? 'bg-brand text-brand-foreground' : 'text-[#52525b] hover:bg-muted',
+                  isActive ? 'bg-brand text-brand-foreground' : 'text-text-soft hover:bg-muted',
                 )
               }
             >
@@ -133,14 +141,14 @@ export function AppLayout() {
           <button
             type="button"
             onClick={quitter}
-            className="flex h-10 items-center rounded-[10px] px-3 text-left text-sm font-medium text-[#52525b] hover:bg-muted"
+            className="flex h-10 items-center rounded-[10px] px-3 text-left text-sm font-medium text-text-soft hover:bg-muted"
           >
             Se déconnecter
           </button>
         </nav>
 
         <main className="min-w-0 flex-1 px-4 py-5 md:px-10 md:pt-8 md:pb-12">
-          <div className="max-w-[1180px]">
+          <div ref={contenu} className="max-w-[1180px]">
             <Outlet context={moi.data} />
           </div>
         </main>
@@ -148,7 +156,7 @@ export function AppLayout() {
 
       <nav
         aria-label="Navigation principale"
-        className="fixed inset-x-0 bottom-0 z-20 flex bg-surface px-1 pb-[max(20px,env(safe-area-inset-bottom))] shadow-[0_-1px_0_#e4e4e7] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 flex bg-surface px-1 pb-[max(20px,env(safe-area-inset-bottom))] border-t border-border-strong md:hidden"
       >
         {liens
           .filter((l) => l.mobile)
@@ -160,7 +168,7 @@ export function AppLayout() {
               className={({ isActive }) =>
                 cn(
                   'flex h-16 flex-1 flex-col items-center justify-center gap-1 text-[11px]',
-                  isActive ? 'font-[650] text-text' : 'font-medium text-[#71717a]',
+                  isActive ? 'font-[650] text-text' : 'font-medium text-text-faint',
                 )
               }
             >

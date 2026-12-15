@@ -16,7 +16,7 @@ import {
 } from '@/services/vols.service'
 
 const PETIT_SELECT =
-  'h-11 w-full rounded-control bg-muted px-2.5 text-sm font-semibold outline-none focus:bg-surface focus:shadow-[inset_0_0_0_2px_#0a0a0a]'
+  'h-11 w-full rounded-control bg-muted px-2.5 text-sm font-semibold outline-none focus:bg-surface focus:shadow-[inset_0_0_0_2px_var(--color-brand)]'
 
 function FormulaireVol({ onFini }: { onFini: () => void }) {
   const creer = useCreerVol()
