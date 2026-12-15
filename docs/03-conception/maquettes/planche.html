@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Planche mobile</title>
+<style>body{margin:0;padding:24px;background:#e9e9e9;font:600 14px system-ui;display:flex;gap:24px}figure{margin:0;display:grid;gap:10px}iframe{width:390px;height:844px;border:0;border-radius:28px;background:#fff;box-shadow:0 10px 30px rgb(0 0 0/.12)}</style></head>
+<body><script>
+for (const p of new URLSearchParams(location.search).get("p").split(",")) {
+  document.body.insertAdjacentHTML("beforeend", `<figure><figcaption>${p}</figcaption><iframe src="${p}.html" title="${p}"></iframe></figure>`);
+}
+</script></body></html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Détresse en cours — GT Poste C2</title><link rel="stylesheet" href="maquette.css"></head>
+<body data-page="detresse">
+<div class="app">
+<main class="contenu">
+  <section class="bandeau-detresse" aria-labelledby="t-d">
+    <div class="carte-tete"><h1 id="t-d" style="font-size:20px">Détresse en cours</h1><span class="etat" style="border-color:#fff">SNAF12 · A-29</span></div>
+    <div class="chrono" aria-label="Temps écoulé">00:11:24</div>
+    <p class="muet">Ouverte à <time>14:21:07Z</time> par Ltt Diop · FC. Chaque point coché est horodaté à la seconde.</p>
+  </section>
+
+  <div class="deux egal">
+    <section class="carte" aria-labelledby="t-a">
+      <div class="carte-tete"><h2 id="t-a">a) Alerte immédiate au SMC</h2><span class="mono muet">5 / 11</span></div>
+      <div class="checklist">
+        <label class="point"><input type="checkbox" checked><span class="texte">Nature de l'urgence ou de la détresse</span><time>14:21:40Z</time></label>
+        <label class="point"><input type="checkbox" checked><span class="texte">Heure</span><time>14:21:45Z</time></label>
+        <label class="point"><input type="checkbox" checked><span class="texte">Indicatif et type de l'a/c</span><time>14:21:52Z</time></label>
+        <label class="point"><input type="checkbox" checked><span class="texte">Position polaire par rapport à ANITTI</span><time>14:22:30Z</time></label>
+        <label class="point"><input type="checkbox" checked><span class="texte">Altitude</span><time>14:22:41Z</time></label>
+        <label class="point"><input type="checkbox"><span class="texte">Cap</span></label>
+        <label class="point"><input type="checkbox"><span class="texte">Mesures en cours (avion sur zone, dérouté…)</span></label>
+        <label class="point"><input type="checkbox"><span class="texte">Carburant</span></label>
+        <label class="point"><input type="checkbox"><span class="texte">Armement</span></label>
+        <label class="point"><input type="checkbox"><span class="texte">Nombre de personnes à bord</span></label>
+        <label class="point"><input type="checkbox"><span class="texte">Divers (éjection, remarques)</span></label>
+      </div>
+    </section>
+    <section class="carte" aria-labelledby="t-b">
+      <div class="carte-tete"><h2 id="t-b">b) Assistance en vol</h2><span class="mono muet">2 / 15</span></div>
+      <div class="checklist">
+        <label class="point"><input type="checkbox" checked><span class="texte">Cap-distance (pigeons) sur le terrain le plus proche</span><time>14:23:05Z</time></label>
+        <label class="point"><input type="checkbox" checked><span class="texte">Faire préciser nature des ennuis et intentions</span><time>14:23:40Z</time></label>
+        <label class="point"><input type="checkbox"><span class="texte">Faire afficher IFF/SIF Emergency si panne grave</span></label>
+        <label class="point"><input type="checkbox"><span class="texte">Confirmer l'ident détresse</span></label>
+        <label class="point"><input type="checkbox"><span class="texte">Rendre compte au MC</span></label>
+        <label class="point"><input type="checkbox"><span class="texte">Effectuer le plotting de la piste</span></label>
+        <label class="point"><input type="checkbox"><span class="texte">Rappeler consignes d'abandon de bord</span></label>
+        <label class="point"><input type="checkbox"><span class="texte">Lire les procédures de secours à la demande</span></label>
+        <label class="point"><input type="checkbox"><span class="texte">Surveiller l'écran radar</span></label>
+        <label class="point"><input type="checkbox"><span class="texte">Éjection : rappeler le FL avant lequel éjecter</span></label>
+        <label class="point"><input type="checkbox"><span class="texte">Déterminer séparation siège/avion et siège/pilote</span></label>
+        <label class="point"><input type="checkbox"><span class="texte">Suivre la descente en parachute</span></label>
+        <label class="point"><input type="checkbox"><span class="texte">Perte de plot : position, heure, cap, altitude</span></label>
+        <label class="point"><input type="checkbox"><span class="texte">Patrouille : maintenir les équipiers sur place</span></label>
+        <label class="point"><input type="checkbox"><span class="texte">Reporter sur le compte rendu d'incidents graves</span></label>
+      </div>
+    </section>
+  </div>
+
+  <section class="carte" aria-labelledby="t-c">
+    <h2 id="t-c">Clôture</h2>
+    <div class="champ"><label for="res">Résumé (obligatoire)</label><textarea id="res" placeholder="Issue de l'événement, mesures prises…"></textarea></div>
+    <div class="outils"><button class="btn btn-plein">Clôturer et inscrire en main courante</button></div>
+    <p class="muet">Source : MANEX, ch. 3, § 1.2.2.8.</p>
+  </section>
+</main>
+</div>
+<script src="coque.js"></script>
+</body></html>

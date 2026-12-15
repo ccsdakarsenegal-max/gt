@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tableau de bord — GT Poste C2</title><link rel="stylesheet" href="maquette.css"></head>
+<body data-page="tableau">
+<div class="app">
+<main class="contenu">
+  <div class="titre-page"><div><h1>Tableau de bord</h1><p class="muet">Lundi 15 décembre 2026 · mis à jour en direct</p></div></div>
+
+  <div class="alerte" role="status"><b>3 postes non armés</b><span>en phase Alpha</span><a class="btn" href="#postes">Voir</a></div>
+
+  <section class="indicateurs" aria-label="Indicateurs">
+    <div class="indicateur attention"><div class="etiquette">Postes armés</div><div class="valeur">2/6</div></div>
+    <div class="indicateur"><div class="etiquette">Vols en l'air</div><div class="valeur">2</div></div>
+    <div class="indicateur"><div class="etiquette">À venir</div><div class="valeur">3</div></div>
+    <div class="indicateur attention"><div class="etiquette">Retards</div><div class="valeur">1</div></div>
+    <div class="indicateur attention"><div class="etiquette">Radios en panne</div><div class="valeur">1</div></div>
+  </section>
+
+  <section aria-labelledby="postes" style="display:grid;gap:10px">
+    <h2 id="postes">Postes</h2>
+    <div class="postes">
+      <div class="poste arme"><span class="code">MC</span><span class="etat etat-plein" style="border-color:#fff;justify-self:start">Armé 07:12Z</span><span>Cne Ndiaye</span><span class="muet">4/4 contrôles</span></div>
+      <div class="poste"><span class="code">FC</span><span class="etat etat-vide" style="justify-self:start">Non armé</span><span>Ltt Diop</span><span class="muet">4/6 contrôles</span></div>
+      <div class="poste"><span class="code">AC</span><span class="etat etat-vide" style="justify-self:start">Libre</span><span class="muet">—</span><span class="muet">0/2 contrôles</span></div>
+      <div class="poste arme"><span class="code">TPO</span><span class="etat etat-plein" style="border-color:#fff;justify-self:start">Armé 07:40Z</span><span>Sgt-chef Sarr</span><span class="muet">6/6 contrôles</span></div>
+      <div class="poste defaut"><span class="code">ASO</span><span class="etat etat-alerte" style="justify-self:start">Défaut</span><span>Sgt Ba</span><span class="muet">Écran 2 hors service</span></div>
+      <div class="poste"><span class="code">SMO</span><span class="etat etat-vide" style="justify-self:start">Non armé</span><span>Adj Faye</span><span class="muet">2/4 contrôles</span></div>
+    </div>
+  </section>
+
+  <div class="deux">
+    <div class="zone-tableau" tabindex="0" role="region" aria-labelledby="t-vols">
+      <table>
+        <caption id="t-vols">Vols en l'air et prochains départs</caption>
+        <thead><tr><th>Indicatif</th><th>Esc.</th><th>Trajet</th><th>H/DEP</th><th>Phase</th></tr></thead>
+        <tbody>
+          <tr><th>SNAF12</th><td data-l="Esc.">CHASSE</td><td data-l="Trajet">GOOY → GOOY</td><td data-l="H/DEP" class="mono">13:50Z</td><td data-l="Phase"><span class="etat etat-plein">Décollé</span></td></tr>
+          <tr><th>SNAF07 <span class="etat">EVASAN</span></th><td data-l="Esc.">TRANSPORT</td><td data-l="Trajet">GOOY → GOSS</td><td data-l="H/DEP" class="mono">14:05Z</td><td data-l="Phase"><span class="etat etat-plein">Décollé</span></td></tr>
+          <tr class="retard"><th>SNAF21</th><td data-l="Esc.">BAT</td><td data-l="Trajet">GOOY → GOTT</td><td data-l="H/DEP" class="mono">14:10Z</td><td data-l="Phase"><span class="etat etat-alerte">Retard</span></td></tr>
+          <tr><th>SNAF03</th><td data-l="Esc.">TRANSPORT</td><td data-l="Trajet">GOOY → GOGS</td><td data-l="H/DEP" class="mono">15:30Z</td><td data-l="Phase"><span class="etat etat-vide">À venir</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="display:grid;gap:16px">
+      <section class="carte" aria-labelledby="t-rad">
+        <div class="carte-tete"><h2 id="t-rad">Radios</h2><a class="muet" href="#">Tout voir</a></div>
+        <div class="outils">
+          <span class="etat etat-plein">VHF1</span><span class="etat etat-plein">VHF1D</span><span class="etat etat-alerte">VHF2 · panne</span><span class="etat etat-plein">VHF3</span><span class="etat etat-plein">UHF1</span><span class="etat etat-vide">UHF2</span><span class="etat etat-vide">UHF3</span>
+        </div>
+        <p class="muet">Plein = vérifiée OK · hachuré = panne · contour = non vérifiée</p>
+      </section>
+      <section class="carte" aria-labelledby="t-mc">
+        <div class="carte-tete"><h2 id="t-mc">Main courante</h2><a class="muet" href="main-courante.html">Tout voir</a></div>
+        <ul class="liste">
+          <li><time class="heure">14:31Z</time><span class="grandir">SNAF21 en retard (H/DEP 14:10Z)</span></li>
+          <li><time class="heure">14:22Z</time><span class="grandir"><span class="etat">Important</span> Panne radio VHF2 · Adj Faye</span></li>
+          <li><time class="heure">14:05Z</time><span class="grandir">Décollé : SNAF07 GOOY → GOSS</span></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</main>
+</div>
+<script src="coque.js"></script>
+</body></html>
