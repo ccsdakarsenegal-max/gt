@@ -31,7 +31,7 @@ function LigneRadio({ r }: { r: Radio }) {
         placeholder="Observation (obligatoire si panne)"
         value={obs}
         onChange={(e) => setObs(e.target.value)}
-        className="h-11 w-full rounded-control bg-muted px-3 text-sm outline-none focus:bg-surface focus:shadow-[inset_0_0_0_2px_#0a0a0a]"
+        className="h-11 w-full rounded-control bg-muted px-3 text-sm outline-none focus:bg-surface focus:shadow-[inset_0_0_0_2px_var(--color-brand)]"
       />
       <div className="grid grid-cols-2 gap-2">
         <Button

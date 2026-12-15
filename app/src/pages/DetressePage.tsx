@@ -35,12 +35,12 @@ function Liste({ d, titre, prefixe, points }: { d: Detresse; titre: string; pref
             key={code}
             className={cn(
               'flex min-h-12 cursor-pointer items-center gap-3 rounded-control px-3 py-2 text-sm',
-              fait ? 'bg-[#e8f3ec]' : 'bg-muted hover:bg-[#e4e4e7]',
+              fait ? 'bg-success-soft' : 'bg-muted hover:bg-border-strong',
             )}
           >
             <input
               type="checkbox"
-              className="size-5 accent-[#1b7f3b]"
+              className="size-5 accent-success"
               checked={!!fait}
               disabled={!!fait || cocher.isPending}
               onChange={() => cocher.mutate({ id: d.id, code })}
@@ -93,7 +93,7 @@ function EnCours({ d }: { d: Detresse }) {
             required
             minLength={3}
             maxLength={1000}
-            className="w-full rounded-control bg-muted px-3.5 py-3 text-base outline-none focus:bg-surface focus:shadow-[inset_0_0_0_2px_#0a0a0a]"
+            className="w-full rounded-control bg-muted px-3.5 py-3 text-base outline-none focus:bg-surface focus:shadow-[inset_0_0_0_2px_var(--color-brand)]"
           />
           {clore.isError && <Alerte>{clore.error.message}</Alerte>}
           <Button type="submit" loading={clore.isPending} className="w-full sm:w-auto">

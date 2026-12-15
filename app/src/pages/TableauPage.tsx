@@ -27,7 +27,7 @@ function Compteur({
   to: string
 }) {
   return (
-    <Link to={to} className="rounded-card bg-surface p-4 transition hover:shadow-[inset_0_0_0_1.5px_#0a0a0a]">
+    <Link to={to} className="souleve rounded-card bg-surface p-4 hover:shadow-[inset_0_0_0_1.5px_var(--color-brand)]">
       <p className="flex items-center gap-2 text-[13px] font-semibold text-text-muted">
         {alerte && <span aria-hidden className="size-2 rounded-full bg-danger" />}
         {label}

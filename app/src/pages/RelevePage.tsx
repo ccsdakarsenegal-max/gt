@@ -38,7 +38,7 @@ function NouvelleReleve() {
           onChange={(e) => setASuivre(e.target.value)}
           rows={3}
           maxLength={3000}
-          className="w-full rounded-control bg-muted px-3.5 py-3 text-base outline-none focus:bg-surface focus:shadow-[inset_0_0_0_2px_#0a0a0a]"
+          className="w-full rounded-control bg-muted px-3.5 py-3 text-base outline-none focus:bg-surface focus:shadow-[inset_0_0_0_2px_var(--color-brand)]"
         />
       </label>
       {pret ? (

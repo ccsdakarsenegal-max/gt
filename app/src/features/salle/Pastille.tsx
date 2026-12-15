@@ -6,7 +6,7 @@ export type Ton = 'neutre' | 'vert' | 'rouge' | 'noir'
 const TONS: Record<Ton, string> = {
   neutre: 'bg-muted text-text-muted',
   noir: 'bg-brand text-brand-foreground',
-  vert: 'bg-[#e8f3ec] text-success',
+  vert: 'bg-success-soft text-success',
   rouge: 'bg-danger-soft text-danger-text shadow-[inset_0_0_0_1.5px_var(--color-danger)]',
 }
 

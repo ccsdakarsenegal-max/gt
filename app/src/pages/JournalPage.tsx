@@ -45,7 +45,7 @@ export function JournalPage() {
             maxLength={1000}
             rows={3}
             required
-            className="w-full rounded-control bg-muted px-3.5 py-3 text-base outline-none focus:bg-surface focus:shadow-[inset_0_0_0_2px_#0a0a0a]"
+            className="w-full rounded-control bg-muted px-3.5 py-3 text-base outline-none focus:bg-surface focus:shadow-[inset_0_0_0_2px_var(--color-brand)]"
           />
           <div className="flex flex-wrap items-center justify-between gap-3">
             <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm font-semibold">
@@ -53,7 +53,7 @@ export function JournalPage() {
                 type="checkbox"
                 checked={important}
                 onChange={(e) => setImportant(e.target.checked)}
-                className="size-5 accent-[#c62828]"
+                className="size-5 accent-danger"
               />
               Important
             </label>

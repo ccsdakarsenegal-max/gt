@@ -40,7 +40,7 @@ function PrendrePoste({ moi, postes }: { moi: Moi; postes: Poste[] }) {
                   'flex min-h-16 flex-col items-start justify-center rounded-control px-3.5 py-2.5 text-left transition',
                   pris
                     ? 'cursor-not-allowed bg-muted text-text-muted'
-                    : 'bg-brand text-brand-foreground hover:bg-[#27272a]',
+                    : 'souleve bg-brand text-brand-foreground hover:bg-brand-hover',
                 )}
               >
                 <span className="font-mono text-base font-bold">{p.code}</span>
@@ -102,12 +102,12 @@ function PosteTenu({ poste }: { poste: Poste }) {
                 key={c.id}
                 className={cn(
                   'flex min-h-12 cursor-pointer items-center gap-3 rounded-control px-3 py-2.5 text-sm',
-                  fait ? 'bg-[#e8f3ec]' : 'bg-muted hover:bg-[#e4e4e7]',
+                  fait ? 'bg-success-soft' : 'bg-muted hover:bg-border-strong',
                 )}
               >
                 <input
                   type="checkbox"
-                  className="size-5 accent-[#1b7f3b]"
+                  className="size-5 accent-success"
                   checked={fait}
                   disabled={fait || cocher.isPending}
                   onChange={() => cocher.mutate({ priseId: prise.id, controleId: c.id })}

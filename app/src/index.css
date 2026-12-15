@@ -18,6 +18,14 @@
   --color-danger-text: #b71c1c;
   --color-danger-soft: #fdecec;
   --color-success: #1b7f3b;
+  --color-success-soft: #e8f3ec;
+  --color-brand-hover: #27272a;
+  --color-border-strong: #e4e4e7;
+  --color-text-soft: #52525b;
+  --color-text-faint: #71717a;
+
+  /* Charte de mouvement (mêmes valeurs que lib/motion.ts) */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 
   --radius-card: 1rem;
   --radius-control: 0.75rem;
@@ -37,4 +45,95 @@ body {
   color: var(--color-text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Interactions : curseur main sur tout ce qui se clique, retour au survol et à l'appui. */
+@layer base {
+  a[href],
+  button:not(:disabled),
+  [role='button'],
+  summary,
+  select:not(:disabled),
+  label:has(> input:not(:disabled)),
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled) {
+    cursor: pointer;
+  }
+  :disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+  a[href],
+  button,
+  [role='button'],
+  label:has(> input) {
+    transition-property: color, background-color, border-color, box-shadow, opacity, transform, filter;
+    transition-duration: 160ms;
+    transition-timing-function: var(--ease-out-soft);
+  }
+  button:not(:disabled):active,
+  a[href]:active,
+  [role='button']:active,
+  label:has(> input:not(:disabled)):active {
+    transform: scale(0.97);
+    transition-duration: 80ms;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+/* Carte cliquable : légère élévation au survol (souris uniquement). */
+@media (hover: hover) {
+  .souleve:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px -8px rgb(10 10 10 / 0.25);
+  }
+}
+
+@keyframes battement {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
+.battement {
+  animation: battement 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  button:active,
+  a[href]:active,
+  .souleve:hover {
+    transform: none !important;
+  }
+}
+
+/* Case cochée : petit rebond de confirmation. */
+@keyframes coche {
+  0% {
+    transform: scale(0.7);
+  }
+  60% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+input[type='checkbox']:checked {
+  animation: coche 220ms var(--ease-out-soft);
 }

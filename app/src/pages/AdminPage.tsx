@@ -49,12 +49,12 @@ function CarteCompte({ c, moi }: { c: Compte; moi: Moi }) {
               key={q.poste}
               className={cn(
                 'flex h-11 cursor-pointer items-center gap-2 rounded-control px-3 font-mono text-sm font-bold',
-                quals.includes(q.poste) ? 'bg-[#e8f3ec] text-success' : 'bg-muted',
+                quals.includes(q.poste) ? 'bg-success-soft text-success' : 'bg-muted',
               )}
             >
               <input
                 type="checkbox"
-                className="size-4 accent-[#1b7f3b]"
+                className="size-4 accent-success"
                 checked={quals.includes(q.poste)}
                 onChange={() => basculer(q.poste)}
               />
@@ -70,7 +70,7 @@ function CarteCompte({ c, moi }: { c: Compte; moi: Moi }) {
           value={role}
           disabled={soi}
           onChange={(e) => setRole(e.target.value as Role)}
-          className="h-11 w-full rounded-control bg-muted px-2.5 text-sm font-semibold text-text outline-none focus:bg-surface focus:shadow-[inset_0_0_0_2px_#0a0a0a]"
+          className="h-11 w-full rounded-control bg-muted px-2.5 text-sm font-semibold text-text outline-none focus:bg-surface focus:shadow-[inset_0_0_0_2px_var(--color-brand)]"
         >
           {ROLES.map(([v, l]) => (
             <option key={v} value={v}>
