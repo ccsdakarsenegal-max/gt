@@ -28,6 +28,8 @@ const MESSAGES: Record<string, string> = {
 export function toAppError(e: unknown): AppError {
   if (e instanceof AppError) return e
   const err = (e ?? {}) as MaybePostgrest
+  // Règles métier levées par la base (triggers) : leur message est déjà rédigé pour l'utilisateur.
+  if ((err.code === '23514' || err.code === 'P0001') && err.message) return new AppError(err.message, err.code, e)
   if (err.code && MESSAGES[err.code]) return new AppError(MESSAGES[err.code], err.code, e)
   if (e instanceof TypeError && /fetch/i.test(e.message)) {
     return new AppError('Connexion impossible. Vérifiez votre réseau.', 'network', e)
@@ -41,6 +43,15 @@ const ERREURS_ATTENDUES = new Set([
   'compte_desactive',
   'compte_introuvable',
   'matricule_existant',
+  '42501', // droits refusés (RLS)
+  '23505',
+  '23514', // règle métier refusée par la base
+  'introuvable',
+  'motif',
+  'observation',
+  'texte',
+  'vol',
+  'session',
 ])
 
 /** Envoie l'erreur à Sentry (si configuré) sans bloquer l'interface. */

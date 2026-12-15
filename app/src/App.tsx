@@ -1,17 +1,34 @@
-import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+import { createHashRouter, Navigate, RouterProvider } from 'react-router-dom'
 import { ErrorState } from '@/components/ui'
-import { BientotPage } from '@/pages/BientotPage'
+import { AppLayout } from '@/features/salle/AppLayout'
+import { AdminPage } from '@/pages/AdminPage'
 import { ConnexionPage } from '@/pages/ConnexionPage'
 import { DemandeAccesPage } from '@/pages/DemandeAccesPage'
+import { DemandeEnvoyeePage } from '@/pages/DemandeEnvoyeePage'
+import { JournalPage } from '@/pages/JournalPage'
+import { RadiosPage } from '@/pages/RadiosPage'
+import { TableauPage } from '@/pages/TableauPage'
+import { VolsPage } from '@/pages/VolsPage'
 
-const router = createBrowserRouter([
+// Routes en # : GitHub Pages ne sait pas renvoyer index.html pour /gt/app/vols (pas de réécriture d'URL).
+const router = createHashRouter([
   {
     errorElement: <ErrorState error={new Error('Page indisponible')} onRetry={() => location.reload()} />,
     children: [
       { path: '/connexion', element: <ConnexionPage /> },
       { path: '/demande-acces', element: <DemandeAccesPage /> },
-      { path: '/demande-envoyee', element: <BientotPage titre="Demande envoyée" /> },
-      { path: '/', element: <BientotPage titre="Tableau de bord" /> },
+      { path: '/demande-envoyee', element: <DemandeEnvoyeePage /> },
+      {
+        element: <AppLayout />,
+        children: [
+          { path: '/', element: <TableauPage /> },
+          { path: '/vols', element: <VolsPage /> },
+          { path: '/radios', element: <RadiosPage /> },
+          { path: '/journal', element: <JournalPage /> },
+          { path: '/admin', element: <AdminPage /> },
+        ],
+      },
+      { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
 ])

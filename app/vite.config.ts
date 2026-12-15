@@ -5,6 +5,7 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  base: './', // chemins relatifs : l'app se sert depuis n'importe quel sous-dossier (GitHub Pages /gt/app/)
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
