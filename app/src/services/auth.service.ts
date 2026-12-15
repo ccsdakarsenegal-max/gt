@@ -63,6 +63,16 @@ function verifierStatut(statut: StatutCompte | null | undefined) {
   if (statut !== 'actif') throw new AppError('Compte introuvable.', 'compte_introuvable')
 }
 
+/** Refus de Better Auth (code brut) traduits pour l'utilisateur. */
+const MESSAGES_AUTH: Record<string, string> = {
+  PASSWORD_COMPROMISED: 'Ce mot de passe figure dans des fuites connues. Choisissez-en un autre.',
+  PASSWORD_TOO_SHORT: 'Mot de passe trop court.',
+  PASSWORD_TOO_LONG: 'Mot de passe trop long (128 caractères maximum).',
+  INVALID_EMAIL: 'Matricule invalide : lettres et chiffres uniquement.',
+  TOO_MANY_REQUESTS: 'Trop de tentatives. Patientez une minute puis réessayez.',
+  INVALID_ORIGIN: 'Adresse du site non autorisée. Prévenez l’administrateur.',
+}
+
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 /** Neon Auth lève (ou renvoie) une erreur au code normalisé : on la traduit en code de l'app. */
@@ -72,7 +82,13 @@ function erreurAuth(e: unknown): AppError {
   const codes = [err?.code, err?.error?.code]
   if (codes.some((c) => c === 'user_already_exists' || c?.startsWith('USER_ALREADY_EXISTS')))
     return new AppError('Ce matricule a déjà un compte.', 'matricule_existant', e)
-  return toAppError(e)
+  const brut = (e as { status?: number } | null)?.status === 429 ? 'TOO_MANY_REQUESTS' : (err?.error?.code ?? err?.code)
+  if (brut && MESSAGES_AUTH[brut]) return new AppError(MESSAGES_AUTH[brut], brut, e)
+  const app = toAppError(e)
+  // Code inconnu : on l'affiche pour pouvoir diagnostiquer (jamais de détail sensible dans ces codes).
+  return app.code === 'unknown' || app.message.startsWith('Une erreur')
+    ? new AppError(`Une erreur est survenue (${brut ?? app.code}). Réessayez.`, brut ?? app.code, e)
+    : app
 }
 
 /** Appel Neon Auth : renvoie `data`, ou lève une AppError (qu'il lève ou renvoie { error }). */
