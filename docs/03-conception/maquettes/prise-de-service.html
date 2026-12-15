@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prise de service — GT Poste C2</title><link rel="stylesheet" href="maquette.css"></head>
+<body data-page="poste">
+<div class="app">
+<main class="contenu">
+  <div class="titre-page"><div><h1>Prise de service</h1><p class="muet">Choisissez votre poste pour cette vacation. Un poste = une seule personne.</p></div></div>
+  <form class="carte" action="armement.html">
+    <fieldset style="border:0;padding:0;margin:0;display:grid;gap:12px">
+      <legend class="etiquette" style="padding:0;margin-block-end:12px">Postes</legend>
+      <div class="choix-postes">
+        <label class="choix"><input type="radio" name="poste" value="MC" disabled><span class="code">MC</span><span class="muet">Occupé · Cne Ndiaye</span></label>
+        <label class="choix"><input type="radio" name="poste" value="FC" checked><span class="code">FC</span><span class="muet">Libre</span></label>
+        <label class="choix"><input type="radio" name="poste" value="AC"><span class="code">AC</span><span class="muet">Libre</span></label>
+        <label class="choix"><input type="radio" name="poste" value="TPO" disabled><span class="code">TPO</span><span class="muet">Non qualifié</span></label>
+        <label class="choix"><input type="radio" name="poste" value="ASO" disabled><span class="code">ASO</span><span class="muet">Non qualifié</span></label>
+        <label class="choix"><input type="radio" name="poste" value="SMO" disabled><span class="code">SMO</span><span class="muet">Occupé · Adj Faye</span></label>
+      </div>
+    </fieldset>
+    <button class="btn btn-plein btn-large" type="submit">Prendre le poste FC</button>
+  </form>
+</main>
+</div>
+<script src="coque.js"></script>
+</body></html>

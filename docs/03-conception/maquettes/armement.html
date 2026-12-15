@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Armement du poste FC — GT Poste C2</title><link rel="stylesheet" href="maquette.css"></head>
+<body data-page="poste">
+<div class="app">
+<main class="contenu">
+  <div class="titre-page">
+    <div><p class="etiquette">Mon poste</p><h1>FC · Contrôleur En-Route-Interception</h1><p class="muet">Ltt Diop · pris à <time>14:28Z</time> · phases A, B</p></div>
+    <span class="etat etat-vide">Non armé</span>
+  </div>
+
+  <section class="carte" aria-labelledby="t-cl">
+    <div class="carte-tete"><h2 id="t-cl">Check-list d'armement</h2><span class="mono muet">4 / 6</span></div>
+    <div class="progression" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="4" aria-label="Avancement de la check-list"><i style="inline-size:66%"></i></div>
+    <div class="checklist">
+      <label class="point"><input type="checkbox" checked disabled><span class="texte">Qualification FC valide<br><span class="muet">Confirmée par l'administrateur</span></span></label>
+      <label class="point"><input type="checkbox" checked><span class="texte">Inscrit au cahier de marche</span><time>14:29Z</time></label>
+      <label class="point"><input type="checkbox" checked><span class="texte">Journal de bord FC ouvert (jour à 07h30Z)</span><time>14:29Z</time></label>
+      <label class="point"><input type="checkbox" checked><span class="texte">Cabine(s) armée(s) selon l'activité</span><time>14:30Z</time></label>
+      <label class="point"><input type="checkbox"><span class="texte">Assistant contrôleur en place</span></label>
+      <label class="point"><input type="checkbox"><span class="texte">Rappel : 3 vols simultanés à éviter (2 maximum, sauf tests ou entraînement)</span></label>
+    </div>
+    <p class="muet">Référence : MANEX CDACO, ch. 3, § 1.1 et 1.2.</p>
+  </section>
+
+  <div class="outils">
+    <button class="btn btn-plein" disabled>Armer le poste</button>
+    <button class="btn" popovertarget="defaut">Signaler un défaut</button>
+    <button class="btn btn-discret">Libérer le poste</button>
+  </div>
+
+  <div id="defaut" popover class="carte" style="inline-size:min(92vw,420px);margin:auto">
+    <h2>Signaler un défaut</h2>
+    <div class="champ"><label for="motif">Motif (obligatoire)</label><textarea id="motif" required placeholder="Ex. : écran radar 2 hors service"></textarea></div>
+    <p class="muet">Le poste sera désarmé et une entrée « Important » inscrite en main courante.</p>
+    <div class="outils"><button class="btn btn-plein">Signaler</button><button class="btn btn-discret" popovertarget="defaut" popovertargetaction="hide">Annuler</button></div>
+  </div>
+</main>
+</div>
+<script src="coque.js"></script>
+</body></html>

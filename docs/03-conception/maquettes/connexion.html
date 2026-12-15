@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Connexion — GT Poste C2</title><link rel="stylesheet" href="maquette.css"></head>
+<body>
+<main class="acces">
+  <div class="acces-carte">
+    <div class="marque"><div class="marque-logo" aria-hidden="true">GT</div><div><b>GT · Poste C2</b><span>CDACO / CCS Dakar</span></div></div>
+    <div><h1>Connexion</h1><p class="muet" style="margin-block-start:6px">Accès réservé au personnel de la salle C2.</p></div>
+    <form class="formulaire" action="tableau-de-bord.html">
+      <div class="champ">
+        <label for="matricule">Matricule</label>
+        <input id="matricule" name="matricule" autocomplete="username" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next" required>
+      </div>
+      <div class="champ">
+        <label for="current-password">Mot de passe</label>
+        <div class="ligne-mdp">
+          <input id="current-password" name="current-password" type="password" autocomplete="current-password" enterkeyhint="done" required>
+          <button class="btn" type="button" data-voir="current-password">Afficher</button>
+        </div>
+      </div>
+      <button class="btn btn-plein btn-large" type="submit">Se connecter</button>
+    </form>
+    <hr class="separateur">
+    <div style="display:grid;gap:10px">
+      <a class="btn btn-discret btn-large" href="demande-acces.html">Demander un accès</a>
+      <p class="muet" style="text-align:center">Mot de passe oublié : contactez l'administrateur de la salle.</p>
+    </div>
+  </div>
+</main>
+<script>document.querySelectorAll("[data-voir]").forEach(b=>b.onclick=()=>{const i=document.getElementById(b.dataset.voir),v=i.type==="password";i.type=v?"text":"password";b.textContent=v?"Masquer":"Afficher"})</script>
+</body></html>

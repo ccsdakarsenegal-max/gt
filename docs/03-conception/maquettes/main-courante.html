@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Main courante — GT Poste C2</title><link rel="stylesheet" href="maquette.css"></head>
+<body data-page="journal">
+<div class="app">
+<main class="contenu">
+  <div class="titre-page"><div><h1>Main courante</h1><p class="muet">Entrées horodatées en UTC. Aucune entrée ne peut être modifiée ni supprimée.</p></div></div>
+
+  <form class="carte">
+    <div class="champ"><label for="txt">Nouvelle entrée</label><textarea id="txt" rows="2" placeholder="Événement, information, consigne…"></textarea></div>
+    <div class="outils" style="justify-content:space-between">
+      <label style="display:flex;gap:8px;align-items:center;min-block-size:var(--cible)"><input type="checkbox">Important</label>
+      <button class="btn btn-plein" type="submit">Inscrire</button>
+    </div>
+  </form>
+
+  <div class="segments" role="group" aria-label="Filtrer">
+    <button aria-pressed="true">Tout</button><button aria-pressed="false">Important</button><button aria-pressed="false">Mes entrées</button>
+  </div>
+
+  <section class="carte" aria-label="Entrées du 15/12/2026">
+    <p class="etiquette">Aujourd'hui · 15/12/2026</p>
+    <ul class="liste">
+      <li style="align-items:flex-start"><time class="heure">14:31Z</time><span class="grandir">SNAF21 en retard (H/DEP 14:10Z)<br><span class="muet">Automatique</span></span></li>
+      <li style="align-items:flex-start"><time class="heure">14:29Z</time><span class="grandir">Rectificatif à 14:18Z : SNAF07 vers GOSS et non GOTT.<br><span class="muet">Ltt Diop · FC</span></span><span class="etat">Rectificatif</span></li>
+      <li style="align-items:flex-start"><time class="heure">14:22Z</time><span class="grandir">Panne radio VHF2. Technicien prévenu.<br><span class="muet">Adj Faye · SMO</span></span><span class="etat etat-plein">Important</span></li>
+      <li style="align-items:flex-start"><time class="heure">14:18Z</time><span class="grandir">SNAF07 EVASAN autorisé vers GOTT.<br><span class="muet">Ltt Diop · FC</span></span><button class="btn btn-discret" style="min-block-size:32px;font-size:13px">Rectifier</button></li>
+      <li style="align-items:flex-start"><time class="heure">14:05Z</time><span class="grandir">Décollé : SNAF07 GOOY → GOSS<br><span class="muet">Automatique</span></span></li>
+      <li style="align-items:flex-start"><time class="heure">09:02Z</time><span class="grandir">Défaut poste ASO : écran 2 hors service.<br><span class="muet">Sgt Ba · ASO</span></span><span class="etat etat-plein">Important</span></li>
+      <li style="align-items:flex-start"><time class="heure">07:12Z</time><span class="grandir">Poste MC armé par Cne Ndiaye<br><span class="muet">Automatique</span></span></li>
+    </ul>
+  </section>
+</main>
+</div>
+<script src="coque.js"></script>
+</body></html>

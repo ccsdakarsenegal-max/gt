@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Demander un accès — GT Poste C2</title><link rel="stylesheet" href="maquette.css"></head>
+<body>
+<main class="acces">
+  <div class="acces-carte" style="inline-size:min(100%,460px)">
+    <div class="marque"><div class="marque-logo" aria-hidden="true">GT</div><div><b>GT · Poste C2</b><span>CDACO / CCS Dakar</span></div></div>
+    <div><h1>Demander un accès</h1><p class="muet" style="margin-block-start:6px">Votre demande sera vérifiée par l'administrateur avant activation du compte.</p></div>
+    <form class="formulaire" action="en-attente.html">
+      <div class="deux-col">
+        <div class="champ">
+          <label for="matricule">Matricule</label>
+          <input id="matricule" name="matricule" autocomplete="username" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next" required>
+        </div>
+        <div class="champ">
+          <label for="grade">Grade</label>
+          <select id="grade" name="grade" autocomplete="honorific-prefix" required>
+            <option value="">Choisir</option><option>Sgt</option><option>Sgt-chef</option><option>Adj</option><option>Adj-chef</option><option>Asp</option><option>Slt</option><option>Ltt</option><option>Cne</option><option>Cdt</option><option>Lcl</option><option>Col</option>
+          </select>
+        </div>
+      </div>
+      <div class="champ">
+        <label for="nom">Nom complet</label>
+        <input id="nom" name="nom" autocomplete="name" enterkeyhint="next" required>
+      </div>
+      <div class="champ">
+        <label for="unite">Unité</label>
+        <input id="unite" name="unite" autocomplete="organization" value="CDACO / CCS Dakar" enterkeyhint="next" required>
+      </div>
+      <fieldset class="champ" style="border:0;padding:0;margin:0">
+        <legend class="etiquette-champ" style="padding:0;margin-block-end:6px">Qualifications</legend>
+        <div class="coches">
+          <label class="coche-tuile"><input type="checkbox" name="qualif" value="MC">MC</label>
+          <label class="coche-tuile"><input type="checkbox" name="qualif" value="FC" checked>FC</label>
+          <label class="coche-tuile"><input type="checkbox" name="qualif" value="AC" checked>AC</label>
+          <label class="coche-tuile"><input type="checkbox" name="qualif" value="TPO">TPO</label>
+          <label class="coche-tuile"><input type="checkbox" name="qualif" value="ASO">ASO</label>
+          <label class="coche-tuile"><input type="checkbox" name="qualif" value="SMO">SMO</label>
+        </div>
+        <span class="aide">Confirmées par l'administrateur à l'activation.</span>
+      </fieldset>
+      <div class="champ">
+        <label for="new-password">Mot de passe</label>
+        <div class="ligne-mdp">
+          <input id="new-password" name="new-password" type="password" autocomplete="new-password" minlength="10" aria-describedby="aide-mdp" enterkeyhint="done" required>
+          <button class="btn" type="button" data-voir="new-password">Afficher</button>
+        </div>
+        <span class="aide" id="aide-mdp">10 caractères minimum.</span>
+      </div>
+      <button class="btn btn-plein btn-large" type="submit">Envoyer la demande</button>
+    </form>
+    <p class="muet" style="text-align:center">Déjà un compte ? <a href="connexion.html">Se connecter</a></p>
+  </div>
+</main>
+<script>document.querySelectorAll("[data-voir]").forEach(b=>b.onclick=()=>{const i=document.getElementById(b.dataset.voir),v=i.type==="password";i.type=v?"text":"password";b.textContent=v?"Masquer":"Afficher"})</script>
+</body></html>

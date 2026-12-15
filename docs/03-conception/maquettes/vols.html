@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vols du jour — GT Poste C2</title><link rel="stylesheet" href="maquette.css"></head>
+<body data-page="vols">
+<div class="app">
+<main class="contenu">
+  <div class="titre-page">
+    <div><h1>Vols du jour</h1><p class="muet">6 vols · retard signalé 15 min après l'H/DEP</p></div>
+    <div class="outils">
+      <input type="date" value="2026-12-15" aria-label="Jour (UTC)" style="inline-size:auto">
+      <button class="btn btn-plein" popovertarget="ajout">Ajouter un vol</button>
+    </div>
+  </div>
+
+  <div class="segments" role="group" aria-label="Filtrer">
+    <button aria-pressed="true">Tous 6</button><button aria-pressed="false">À venir 3</button><button aria-pressed="false">En l'air 2</button><button aria-pressed="false">Atterris 1</button>
+  </div>
+
+  <div class="zone-tableau" tabindex="0" role="region" aria-labelledby="t-v">
+    <table>
+      <caption id="t-v" class="sr">Liste des vols du 15/12/2026</caption>
+      <thead><tr><th>Indicatif</th><th>Esc.</th><th>Aéronef</th><th>Mission</th><th>Trajet</th><th>H/DEP</th><th>H/ATT</th><th>FPL</th><th>Phase</th></tr></thead>
+      <tbody>
+        <tr><th>SNAF12</th><td data-l="Esc.">CHASSE</td><td data-l="Aéronef">A-29</td><td data-l="Mission">Entraînement</td><td data-l="Trajet">GOOY → GOOY</td><td data-l="H/DEP" class="mono">13:50Z</td><td data-l="H/ATT" class="mono">15:00Z</td><td data-l="FPL">Vérifié</td><td data-l="Phase"><span class="etat etat-plein">Décollé</span></td></tr>
+        <tr><th>SNAF07 <span class="etat">EVASAN</span></th><td data-l="Esc.">TRANSPORT</td><td data-l="Aéronef">C295</td><td data-l="Mission">Évacuation</td><td data-l="Trajet">GOOY → GOSS</td><td data-l="H/DEP" class="mono">14:05Z</td><td data-l="H/ATT" class="mono">15:20Z</td><td data-l="FPL">Vérifié</td><td data-l="Phase"><span class="etat etat-plein">Décollé</span></td></tr>
+        <tr class="retard"><th>SNAF21</th><td data-l="Esc.">BAT</td><td data-l="Aéronef">MI-35</td><td data-l="Mission">Liaison</td><td data-l="Trajet">GOOY → GOTT</td><td data-l="H/DEP" class="mono">14:10Z</td><td data-l="H/ATT" class="mono">15:40Z</td><td data-l="FPL">Reçu</td><td data-l="Phase"><span class="etat etat-alerte">Retard 22 min</span></td></tr>
+        <tr><th>SNAF03</th><td data-l="Esc.">TRANSPORT</td><td data-l="Aéronef">CN235</td><td data-l="Mission">Logistique</td><td data-l="Trajet">GOOY → GOGS</td><td data-l="H/DEP" class="mono">15:30Z</td><td data-l="H/ATT" class="mono">16:40Z</td><td data-l="FPL">Reçu</td><td data-l="Phase"><span class="etat etat-vide">À venir</span></td></tr>
+        <tr><th>SNAF15</th><td data-l="Esc.">CHASSE</td><td data-l="Aéronef">A-29</td><td data-l="Mission">QRA</td><td data-l="Trajet">GOOY → GOOY</td><td data-l="H/DEP" class="mono">16:00Z</td><td data-l="H/ATT" class="mono">17:00Z</td><td data-l="FPL">Reçu</td><td data-l="Phase"><span class="etat etat-vide">À venir</span></td></tr>
+        <tr><th>SNAF02</th><td data-l="Esc.">TRANSPORT</td><td data-l="Aéronef">C295</td><td data-l="Mission">Liaison</td><td data-l="Trajet">GOSS → GOOY</td><td data-l="H/DEP" class="mono">09:10Z</td><td data-l="H/ATT" class="mono">10:25Z</td><td data-l="FPL">Clos</td><td data-l="Phase"><span class="etat">Atterri</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <form id="ajout" popover class="carte" style="inline-size:min(94vw,720px);margin:auto">
+    <div class="carte-tete"><h2>Ajouter un vol</h2><button class="btn btn-discret" type="button" popovertarget="ajout" popovertargetaction="hide">Fermer</button></div>
+    <fieldset class="groupe">
+      <legend class="etiquette">Identité</legend>
+      <div class="champ"><label for="esc">Escadron</label><select id="esc"><option>TRANSPORT</option><option>CHASSE</option><option>BAT</option><option>BET</option><option>BAL</option><option>BAK</option><option>GND</option><option>Autre</option></select></div>
+      <div class="champ"><label for="typ">Type</label><select id="typ"><option>Standard</option><option>EVASAN</option><option>SAR</option><option>QRA</option><option>Entraînement</option></select></div>
+      <div class="champ"><label for="ind">Indicatif</label><input id="ind" autocapitalize="characters" spellcheck="false" required></div>
+      <div class="champ"><label for="aer">Aéronef</label><input id="aer" autocapitalize="characters"></div>
+      <div class="champ plein"><label for="mis">Mission</label><input id="mis"></div>
+    </fieldset>
+    <fieldset class="groupe">
+      <legend class="etiquette">Trajet et horaires (UTC)</legend>
+      <div class="champ"><label for="dep">Départ</label><input id="dep" autocapitalize="characters" placeholder="GOOY"></div>
+      <div class="champ"><label for="arr">Arrivée</label><input id="arr" autocapitalize="characters" placeholder="GOSS"></div>
+      <div class="champ"><label for="hd">H/DEP</label><input id="hd" type="time"></div>
+      <div class="champ"><label for="ha">H/ATT</label><input id="ha" type="time"></div>
+    </fieldset>
+    <button class="btn btn-plein btn-large" type="submit">Ajouter le vol</button>
+  </form>
+</main>
+</div>
+<script src="coque.js"></script>
+</body></html>

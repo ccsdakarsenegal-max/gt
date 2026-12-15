@@ -1,0 +1,97 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { adminService, type Compte } from '@/services/admin.service'
+import type { CodePoste, StatutCompte } from '@/services/auth.service'
+import { detresseService } from '@/services/detresse.service'
+import { releveService } from '@/services/releve.service'
+import { journalService } from '@/services/journal.service'
+import { postesService } from '@/services/postes.service'
+import { radiosService, type EtatRadio } from '@/services/radios.service'
+import { sessionService, type Role } from '@/services/session.service'
+import { volsService, type NouveauVol, type Vol } from '@/services/vols.service'
+
+// ponytail: rafraîchissement toutes les 10 s pour le partage en direct ; passer au temps réel si besoin.
+const DIRECT = { refetchInterval: 10_000, staleTime: 5_000 }
+
+export const cles = {
+  moi: ['moi'] as const,
+  postes: ['postes'] as const,
+  journal: ['journal'] as const,
+  vols: ['vols'] as const,
+  radios: ['radios'] as const,
+}
+
+export const useMoi = () => useQuery({ queryKey: cles.moi, queryFn: sessionService.moi, staleTime: 60_000, retry: 0 })
+export const usePostes = () => useQuery({ queryKey: cles.postes, queryFn: postesService.lister, ...DIRECT })
+export const useJournal = () => useQuery({ queryKey: cles.journal, queryFn: () => journalService.lister(), ...DIRECT })
+export const useVols = () => useQuery({ queryKey: cles.vols, queryFn: () => volsService.duJour(), ...DIRECT })
+export const useRadios = () => useQuery({ queryKey: cles.radios, queryFn: radiosService.lister, ...DIRECT })
+
+/** Une écriture rafraîchit ce qu'elle touche + la main courante (entrées automatiques). */
+function useEcriture<V>(fn: (v: V) => Promise<void>, ...touche: (readonly string[])[]) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: fn,
+    onSettled: () => [...touche, cles.journal].forEach((k) => qc.invalidateQueries({ queryKey: k })),
+  })
+}
+
+export const usePrendrePoste = () => useEcriture((code: string) => postesService.prendre(code), cles.postes, cles.moi)
+export const useCocher = () =>
+  useEcriture(
+    (v: { priseId: string; controleId: number }) => postesService.cocher(v.priseId, v.controleId),
+    cles.postes,
+  )
+export const useArmer = () => useEcriture((priseId: string) => postesService.armer(priseId), cles.postes)
+export const useDefaut = () =>
+  useEcriture((v: { priseId: string; motif: string }) => postesService.signalerDefaut(v.priseId, v.motif), cles.postes)
+export const useQuitterPoste = () => useEcriture((priseId: string) => postesService.quitter(priseId), cles.postes)
+
+export const useEcrireJournal = () =>
+  useEcriture((v: { texte: string; important: boolean }) => journalService.ecrire(v.texte, v.important))
+export const useCreerVol = () => useEcriture((v: NouveauVol) => volsService.creer(v), cles.vols)
+export const useModifierVol = () =>
+  useEcriture(
+    (v: { id: string; champs: Partial<Pick<Vol, 'phase' | 'fpl'>> }) => volsService.modifier(v.id, v.champs),
+    cles.vols,
+  )
+export const useMajRadio = () =>
+  useEcriture(
+    (v: { code: string; etat: EtatRadio; observation: string }) =>
+      radiosService.mettreAJour(v.code, v.etat, v.observation),
+    cles.radios,
+  )
+
+export function useDeconnexion() {
+  const qc = useQueryClient()
+  return useMutation({ mutationFn: sessionService.deconnexion, onSettled: () => qc.clear() })
+}
+
+export const useComptes = () => useQuery({ queryKey: ['comptes'], queryFn: adminService.comptes })
+
+export function useValiderCompte() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (v: {
+      compte: Compte
+      quals: CodePoste[]
+      champs: Partial<{ statut: StatutCompte; role: Role }>
+    }) => {
+      await adminService.confirmerQualifications(v.compte, v.quals)
+      if (Object.keys(v.champs).length) await adminService.modifier(v.compte.id, v.champs)
+    },
+    onSettled: () => [['comptes'], cles.journal, cles.moi].forEach((k) => qc.invalidateQueries({ queryKey: k })),
+  })
+}
+
+export const useDetresses = () => useQuery({ queryKey: ['detresses'], queryFn: detresseService.recentes, ...DIRECT })
+export const useOuvrirDetresse = () => useEcriture(() => detresseService.ouvrir(), ['detresses'])
+export const useCocherDetresse = () =>
+  useEcriture((v: { id: string; code: string }) => detresseService.cocher(v.id, v.code), ['detresses'])
+export const useClore = () =>
+  useEcriture((v: { id: string; resume: string }) => detresseService.clore(v.id, v.resume), ['detresses'])
+
+export const useReleves = () => useQuery({ queryKey: ['releves'], queryFn: releveService.recentes, ...DIRECT })
+export const useSignerReleve = () =>
+  useEcriture((contenu: string) => releveService.signer(contenu), ['releves'], cles.postes)
+export const usePrendreConnaissance = () =>
+  useEcriture((id: string) => releveService.prendreConnaissance(id), ['releves'])
