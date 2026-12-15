@@ -3,90 +3,99 @@ import { Navigate, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { ErrorState, Skeleton } from '@/components/ui'
 import { cn } from '@/lib/cn'
 import { heureZ } from '@/lib/temps'
-import { useDeconnexion, useDetresses, useMoi } from '@/hooks/useSalle'
+import { useDeconnexion, useDetresses, useMoi, usePostes } from '@/hooks/useSalle'
+import { ICONES } from './Icones'
 
-const ONGLETS = [
-  ['/', 'Tableau'],
-  ['/vols', 'Vols'],
-  ['/radios', 'Radios'],
-  ['/journal', 'Main courante'],
-  ['/releve', 'Relève'],
-] as const
+type Lien = { to: string; nom: string; court: string; icone: keyof typeof ICONES; mobile: boolean }
 
-function Horloge() {
-  const [t, setT] = useState(() => heureZ())
+// Ordre et libellés de la maquette (Main / M-Onglets). « Comptes » s'ajoute pour l'administrateur.
+const LIENS: Lien[] = [
+  { to: '/', nom: 'Tableau de bord', court: 'Tableau', icone: 'tableau', mobile: true },
+  { to: '/poste', nom: 'Mon poste', court: 'Poste', icone: 'poste', mobile: true },
+  { to: '/vols', nom: 'Vols du jour', court: 'Vols', icone: 'vols', mobile: true },
+  { to: '/radios', nom: 'Radios', court: 'Radios', icone: 'radios', mobile: false },
+  { to: '/journal', nom: 'Main courante', court: 'Journal', icone: 'journal', mobile: true },
+  { to: '/releve', nom: 'Relève', court: 'Relève', icone: 'releve', mobile: true },
+]
+const COMPTES: Lien = { to: '/admin', nom: 'Comptes', court: 'Comptes', icone: 'comptes', mobile: true }
+
+const heure = (fuseau: string, d: Date) =>
+  new Intl.DateTimeFormat('fr-FR', { timeZone: fuseau, hour: '2-digit', minute: '2-digit' }).format(d)
+
+function Horloges() {
+  const [d, setD] = useState(() => new Date())
   useEffect(() => {
-    const i = setInterval(() => setT(heureZ()), 5_000)
+    const i = setInterval(() => setD(new Date()), 5_000)
     return () => clearInterval(i)
   }, [])
-  return <span className="font-mono text-sm font-semibold tabular-nums">{t}</span>
+  const z = heureZ(d)
+  const utc = `${z.slice(0, 2)}:${z.slice(2, 4)}Z`
+  return (
+    <div className="flex gap-[18px] font-mono text-[13px] font-semibold tabular-nums">
+      <span>
+        <span className="font-normal text-text-muted">UTC </span>
+        {utc}
+      </span>
+      <span className="hidden md:inline">
+        <span className="font-normal text-text-muted">Paris </span>
+        {heure('Europe/Paris', d)}
+      </span>
+      <span className="hidden md:inline">
+        <span className="font-normal text-text-muted">Récife </span>
+        {heure('America/Recife', d)}
+      </span>
+    </div>
+  )
 }
 
-/** Cadre des écrans connectés : en-tête, onglets (en bas sur téléphone), garde de session. */
+/** Cadre des écrans connectés (maquette Main) : en-tête 64 px, barre latérale 240 px, onglets en bas sur téléphone. */
 export function AppLayout() {
   const moi = useMoi()
   const navigate = useNavigate()
   const deconnexion = useDeconnexion()
   const detresses = useDetresses()
+  const postes = usePostes()
   const enDetresse = detresses.data?.find((d) => !d.close_le)
 
   if (moi.isPending)
     return (
-      <div className="mx-auto max-w-5xl space-y-4 p-4" role="status" aria-label="Chargement">
-        <Skeleton className="h-12 w-full" />
+      <div className="space-y-4 p-4" role="status" aria-label="Chargement">
+        <Skeleton className="h-16 w-full" />
         <Skeleton className="h-40 w-full" />
       </div>
     )
   if (moi.isError) return <ErrorState error={moi.error} onRetry={() => moi.refetch()} retrying={moi.isFetching} />
   if (!moi.data) return <Navigate to="/connexion" replace />
 
-  const onglets = moi.data.role === 'admin' ? [...ONGLETS, ['/admin', 'Comptes'] as const] : ONGLETS
-  const lien = ({ isActive }: { isActive: boolean }) =>
-    cn(
-      'flex h-11 items-center justify-center rounded-control px-3 text-sm font-semibold transition',
-      isActive ? 'bg-brand text-brand-foreground' : 'text-text-muted hover:bg-muted hover:text-text',
-    )
+  const liens = moi.data.role === 'admin' ? [...LIENS, COMPTES] : LIENS
+  const monPoste = postes.data?.find((p) => p.prise?.profil_id === moi.data!.id)?.code
+  const quitter = () => deconnexion.mutate(undefined, { onSettled: () => navigate('/connexion', { replace: true }) })
 
   return (
-    <div className="min-h-dvh pb-[calc(76px+env(safe-area-inset-bottom))] md:pb-0">
-      <header className="sticky top-0 z-20 bg-surface/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4">
-          <div
-            aria-hidden
-            className="grid size-8 place-items-center rounded-[9px] bg-brand font-mono text-xs font-bold text-brand-foreground"
-          >
-            C
-          </div>
-          <span className="font-[650]">Cidolfus</span>
-          <nav aria-label="Navigation principale" className="ml-4 hidden gap-1 md:flex">
-            {onglets.map(([to, nom]) => (
-              <NavLink key={to} to={to} end className={lien}>
-                {nom}
-              </NavLink>
-            ))}
-          </nav>
-          <div className="ml-auto flex items-center gap-2 sm:gap-3">
-            <NavLink
-              to="/detresse"
-              className="flex h-11 items-center rounded-control bg-danger px-3 text-sm font-bold tracking-wide text-white hover:brightness-110"
-            >
-              DÉTRESSE
-            </NavLink>
-            <Horloge />
-            <span className="hidden text-sm text-text-muted sm:inline">
-              {moi.data.grade} {moi.data.nomComplet}
-            </span>
-            <button
-              type="button"
-              onClick={() =>
-                deconnexion.mutate(undefined, { onSettled: () => navigate('/connexion', { replace: true }) })
-              }
-              className="h-11 rounded-control px-3 text-sm font-semibold hover:bg-muted"
-            >
-              Quitter
-            </button>
-          </div>
+    <div className="flex min-h-dvh flex-col bg-bg pb-[calc(84px+env(safe-area-inset-bottom))] md:pb-0">
+      <header className="sticky top-0 z-20 flex h-16 items-center gap-2.5 bg-surface px-4 md:gap-5 md:px-6">
+        <div
+          aria-hidden
+          className="grid size-8 place-items-center rounded-[9px] bg-brand font-mono text-xs font-bold text-brand-foreground"
+        >
+          C
         </div>
+        <div className="hidden text-sm font-semibold md:block">Cidolfus</div>
+        <Horloges />
+        <div className="flex-1" />
+        <div className="hidden text-right text-[13px] leading-[1.3] md:block">
+          <div className="font-semibold">
+            {moi.data.grade} {moi.data.nomComplet}
+          </div>
+          <div className="text-text-muted">{monPoste ? `Poste ${monPoste}` : 'Sans poste'}</div>
+        </div>
+        <NavLink
+          to="/detresse"
+          className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-brand px-3.5 text-xs font-bold tracking-[0.08em] text-brand-foreground md:h-10 md:gap-2.5 md:px-[18px] md:text-[13px]"
+        >
+          <span aria-hidden className="size-[7px] rounded-full bg-white md:size-2" />
+          DÉTRESSE
+        </NavLink>
       </header>
 
       {enDetresse && (
@@ -98,22 +107,67 @@ export function AppLayout() {
           DÉTRESSE EN COURS depuis {heureZ(enDetresse.ouverte_le)} — ouvrir la check-list
         </NavLink>
       )}
-      <main className="mx-auto max-w-5xl px-4 py-5">
-        <Outlet context={moi.data} />
-      </main>
+
+      <div className="flex flex-1">
+        <nav
+          aria-label="Navigation principale"
+          className="sticky top-16 hidden h-[calc(100dvh-64px)] w-60 shrink-0 flex-col gap-0.5 bg-surface px-3 py-5 md:flex"
+        >
+          {liens.map((l) => (
+            <NavLink
+              key={l.to}
+              to={l.to}
+              end
+              className={({ isActive }) =>
+                cn(
+                  'flex h-10 items-center gap-3 rounded-[10px] px-3 text-sm font-medium transition',
+                  isActive ? 'bg-brand text-brand-foreground' : 'text-[#52525b] hover:bg-muted',
+                )
+              }
+            >
+              {ICONES[l.icone]()}
+              {l.nom}
+            </NavLink>
+          ))}
+          <div className="flex-1" />
+          <button
+            type="button"
+            onClick={quitter}
+            className="flex h-10 items-center rounded-[10px] px-3 text-left text-sm font-medium text-[#52525b] hover:bg-muted"
+          >
+            Se déconnecter
+          </button>
+        </nav>
+
+        <main className="min-w-0 flex-1 px-4 py-5 md:px-10 md:pt-8 md:pb-12">
+          <div className="max-w-[1180px]">
+            <Outlet context={moi.data} />
+          </div>
+        </main>
+      </div>
 
       <nav
         aria-label="Navigation principale"
-        className={cn(
-          'fixed inset-x-0 bottom-0 z-20 grid gap-1 bg-surface px-2 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] shadow-[0_-1px_0_var(--color-border)] md:hidden',
-          onglets.length > 5 ? 'grid-cols-6' : 'grid-cols-5',
-        )}
+        className="fixed inset-x-0 bottom-0 z-20 flex bg-surface px-1 pb-[max(20px,env(safe-area-inset-bottom))] shadow-[0_-1px_0_#e4e4e7] md:hidden"
       >
-        {onglets.map(([to, nom]) => (
-          <NavLink key={to} to={to} end className={(s) => cn(lien(s), 'px-0.5 text-[12px]')}>
-            {nom === 'Main courante' ? 'Journal' : nom}
-          </NavLink>
-        ))}
+        {liens
+          .filter((l) => l.mobile)
+          .map((l) => (
+            <NavLink
+              key={l.to}
+              to={l.to}
+              end
+              className={({ isActive }) =>
+                cn(
+                  'flex h-16 flex-1 flex-col items-center justify-center gap-1 text-[11px]',
+                  isActive ? 'font-[650] text-text' : 'font-medium text-[#71717a]',
+                )
+              }
+            >
+              {ICONES[l.icone](22)}
+              {l.court}
+            </NavLink>
+          ))}
       </nav>
     </div>
   )

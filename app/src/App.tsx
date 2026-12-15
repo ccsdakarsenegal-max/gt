@@ -7,6 +7,7 @@ import { DemandeAccesPage } from '@/pages/DemandeAccesPage'
 import { DemandeEnvoyeePage } from '@/pages/DemandeEnvoyeePage'
 import { DetressePage } from '@/pages/DetressePage'
 import { JournalPage } from '@/pages/JournalPage'
+import { PostePage } from '@/pages/PostePage'
 import { RadiosPage } from '@/pages/RadiosPage'
 import { RelevePage } from '@/pages/RelevePage'
 import { TableauPage } from '@/pages/TableauPage'
@@ -24,6 +25,7 @@ const router = createHashRouter([
         element: <AppLayout />,
         children: [
           { path: '/', element: <TableauPage /> },
+          { path: '/poste', element: <PostePage /> },
           { path: '/vols', element: <VolsPage /> },
           { path: '/radios', element: <RadiosPage /> },
           { path: '/journal', element: <JournalPage /> },
