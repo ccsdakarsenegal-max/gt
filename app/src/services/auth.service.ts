@@ -65,6 +65,7 @@ function verifierStatut(statut: StatutCompte | null | undefined) {
 
 /** Refus de Better Auth (code brut) traduits pour l'utilisateur. */
 const MESSAGES_AUTH: Record<string, string> = {
+  INVALID_PASSWORD: 'Mot de passe actuel incorrect.',
   PASSWORD_COMPROMISED: 'Ce mot de passe figure dans des fuites connues. Choisissez-en un autre.',
   PASSWORD_TOO_SHORT: 'Mot de passe trop court.',
   PASSWORD_TOO_LONG: 'Mot de passe trop long (128 caractères maximum).',
@@ -103,7 +104,34 @@ async function appelAuth<T>(appel: () => Promise<{ data: T | null; error: unknow
   return r.data
 }
 
+export type ChangementMdp = { actuel: string; nouveau: string; confirmation: string }
+
+export function validerChangement(c: ChangementMdp): Partial<Record<keyof ChangementMdp, string>> {
+  const e: Partial<Record<keyof ChangementMdp, string>> = {}
+  if (!c.actuel) e.actuel = 'Mot de passe actuel requis.'
+  if (c.nouveau.length < MDP_MIN) e.nouveau = `${MDP_MIN} caractères minimum.`
+  else if (c.nouveau === c.actuel) e.nouveau = 'Choisissez un mot de passe différent de l’actuel.'
+  if (c.confirmation !== c.nouveau) e.confirmation = 'Les deux mots de passe ne correspondent pas.'
+  return e
+}
+
 export const authService = {
+  /** Le titulaire change lui-même son mot de passe ; ses autres sessions sont fermées. */
+  async changerMotDePasse(c: ChangementMdp): Promise<void> {
+    if (Object.keys(validerChangement(c)).length) throw new AppError('Formulaire incomplet.', 'mdp')
+    if (isDemoMode) {
+      await wait(500)
+      return
+    }
+    await appelAuth(() =>
+      requireNeon().auth.changePassword({
+        currentPassword: c.actuel,
+        newPassword: c.nouveau,
+        revokeOtherSessions: true,
+      }),
+    )
+  },
+
   /**
    * Crée le compte Better Auth, puis, avec sa session, la fiche `profils` en attente et les
    * qualifications non confirmées (la RLS n'autorise que ça). Puis déconnexion :

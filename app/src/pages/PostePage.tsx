@@ -1,6 +1,7 @@
 import { Link, useNavigate, useOutletContext } from 'react-router-dom'
 import { QueryState, Skeleton } from '@/components/ui'
 import { useDeconnexion, usePostes } from '@/hooks/useSalle'
+import { ChangerMotDePasse } from '@/features/salle/ChangerMotDePasse'
 import { MonPoste } from '@/features/salle/MonPoste'
 import type { Moi } from '@/services/session.service'
 
@@ -15,6 +16,7 @@ export function PostePage() {
       <QueryState query={postes} skeleton={<Skeleton className="h-64 rounded-card" />}>
         {(liste) => <MonPoste moi={moi} postes={liste} />}
       </QueryState>
+      <ChangerMotDePasse />
       {/* Sur téléphone, Radios et la déconnexion ne sont pas dans les 5 onglets de la maquette : ils sont ici. */}
       <Link
         to="/radios"
