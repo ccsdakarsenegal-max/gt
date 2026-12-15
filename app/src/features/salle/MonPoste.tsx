@@ -44,7 +44,7 @@ function PrendrePoste({ moi, postes }: { moi: Moi; postes: Poste[] }) {
                 )}
               >
                 <span className="font-mono text-base font-bold">{p.code}</span>
-                <span className="text-xs opacity-80">{pris ? 'Déjà pris' : p.libelle}</span>
+                <span className="text-xs opacity-80">{pris ? `Pris par ${titulaire(p)}` : p.libelle}</span>
               </button>
             )
           })}
@@ -54,6 +54,9 @@ function PrendrePoste({ moi, postes }: { moi: Moi; postes: Poste[] }) {
     </Card>
   )
 }
+
+const titulaire = (p: Poste) =>
+  p.prise?.titulaire ? `${p.prise.titulaire.grade} ${p.prise.titulaire.nom_complet}` : 'un autre opérateur'
 
 function PosteTenu({ poste }: { poste: Poste }) {
   const prise = poste.prise!

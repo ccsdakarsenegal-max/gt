@@ -14,6 +14,7 @@ export type Vol = {
   escadron: string
   tag: string
   indicatif: string
+  immatriculation: string
   aeronef: string
   mission: string
   depart: string
@@ -25,8 +26,8 @@ export type Vol = {
 }
 export type NouveauVol = Pick<
   Vol,
-  'escadron' | 'tag' | 'indicatif' | 'aeronef' | 'mission' | 'depart' | 'arrivee' | 'h_dep'
->
+  'escadron' | 'tag' | 'indicatif' | 'immatriculation' | 'aeronef' | 'mission' | 'depart' | 'arrivee' | 'h_dep'
+> & { h_att: string }
 
 export const jourUtc = (d = new Date()) => d.toISOString().slice(0, 10)
 
@@ -52,7 +53,9 @@ export function validerVol(v: NouveauVol): Partial<Record<keyof NouveauVol, stri
   if (v.indicatif.trim().length < 2) e.indicatif = 'Indicatif requis.'
   if (!/^[A-Z]{4}$/.test(v.depart)) e.depart = 'Code OACI (4 lettres).'
   if (!/^[A-Z]{4}$/.test(v.arrivee)) e.arrivee = 'Code OACI (4 lettres).'
+  if (v.immatriculation.trim().length < 2) e.immatriculation = 'Immatriculation requise.'
   if (!normaliserHeure(v.h_dep)) e.h_dep = 'Heure HHMM (UTC).'
+  if (!normaliserHeure(v.h_att)) e.h_att = 'Heure HHMM (UTC).'
   return e
 }
 
@@ -63,11 +66,19 @@ export const volsService = {
 
   async creer(v: NouveauVol) {
     const h = normaliserHeure(v.h_dep)
-    if (!h || Object.keys(validerVol(v)).length) throw new AppError('Vol incomplet.', 'vol')
+    const ha = normaliserHeure(v.h_att)
+    if (!h || !ha || Object.keys(validerVol(v)).length) throw new AppError('Vol incomplet.', 'vol')
     await resultat<unknown>(
       requireNeon()
         .from('vols')
-        .insert({ ...v, indicatif: v.indicatif.trim().toUpperCase(), h_dep: h, jour: jourUtc() }),
+        .insert({
+          ...v,
+          indicatif: v.indicatif.trim().toUpperCase(),
+          immatriculation: v.immatriculation.trim().toUpperCase(),
+          h_dep: h,
+          h_att: ha,
+          jour: jourUtc(),
+        }),
     )
   },
 
