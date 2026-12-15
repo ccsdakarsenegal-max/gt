@@ -1,0 +1,150 @@
+// Authentification par matricule (Neon Auth / Better Auth). Better Auth exige un e-mail : le matricule est
+// converti en adresse interne (jamais affichée, jamais utilisée pour envoyer un e-mail).
+import { isDemoMode } from '@/lib/env'
+import { AppError, toAppError } from '@/lib/errors'
+import { requireNeon } from '@/lib/neon'
+
+export const DOMAINE_INTERNE = 'cidolfus.local'
+
+export type StatutCompte = 'en_attente' | 'actif' | 'desactive'
+export type Identifiants = { matricule: string; motDePasse: string }
+
+/** Postes de la salle : une qualification = le droit d'armer ce poste. */
+export const POSTES = ['MC', 'FC', 'AC', 'TPO', 'ASO', 'SMO'] as const
+export type CodePoste = (typeof POSTES)[number]
+
+/** Grades proposés (abréviations de la salle). À confirmer par le commandement. */
+export const GRADES = [
+  ['Sgt', 'Sergent'],
+  ['Sgt-chef', 'Sergent-chef'],
+  ['Adj', 'Adjudant'],
+  ['Adj-chef', 'Adjudant-chef'],
+  ['Asp', 'Aspirant'],
+  ['S/Ltt', 'Sous-lieutenant'],
+  ['Ltt', 'Lieutenant'],
+  ['Cne', 'Capitaine'],
+  ['Cdt', 'Commandant'],
+  ['Lt-col', 'Lieutenant-colonel'],
+  ['Col', 'Colonel'],
+] as const
+
+export const MDP_MIN = 10
+
+export type DemandeAcces = {
+  matricule: string
+  grade: string
+  nomComplet: string
+  unite: string
+  qualifications: CodePoste[]
+  motDePasse: string
+}
+
+/** Erreurs de saisie, par champ. Vide = demande valide. */
+export function validerDemande(d: DemandeAcces): Partial<Record<keyof DemandeAcces, string>> {
+  const e: Partial<Record<keyof DemandeAcces, string>> = {}
+  if (!d.matricule.trim()) e.matricule = 'Indiquez votre matricule.'
+  if (!d.grade) e.grade = 'Choisissez votre grade.'
+  if (!d.nomComplet.trim()) e.nomComplet = 'Indiquez votre nom complet.'
+  if (!d.unite.trim()) e.unite = 'Indiquez votre unité.'
+  if (d.qualifications.length === 0) e.qualifications = 'Cochez au moins une qualification.'
+  if (d.motDePasse.length < MDP_MIN) e.motDePasse = `${MDP_MIN} caractères minimum.`
+  return e
+}
+
+/** « 12 34 56 » → « 123456@cidolfus.local ». */
+export function matriculeVersEmail(matricule: string): string {
+  return `${matricule.replace(/\s+/g, '').toLowerCase()}@${DOMAINE_INTERNE}`
+}
+
+function verifierStatut(statut: StatutCompte | null | undefined) {
+  if (statut === 'en_attente')
+    throw new AppError(toAppError({ code: 'compte_en_attente' }).message, 'compte_en_attente')
+  if (statut === 'desactive') throw new AppError(toAppError({ code: 'compte_desactive' }).message, 'compte_desactive')
+  if (statut !== 'actif') throw new AppError('Compte introuvable.', 'compte_introuvable')
+}
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+/** Neon Auth lève (ou renvoie) une erreur au code normalisé : on la traduit en code de l'app. */
+function erreurAuth(e: unknown): AppError {
+  // Le code brut de Better Auth est dans e.error.code (le code normalisé peut être « validation_failed »).
+  const err = e as { code?: string; error?: { code?: string } } | null
+  const codes = [err?.code, err?.error?.code]
+  if (codes.some((c) => c === 'user_already_exists' || c?.startsWith('USER_ALREADY_EXISTS')))
+    return new AppError('Ce matricule a déjà un compte.', 'matricule_existant', e)
+  return toAppError(e)
+}
+
+/** Appel Neon Auth : renvoie `data`, ou lève une AppError (qu'il lève ou renvoie { error }). */
+async function appelAuth<T>(appel: () => Promise<{ data: T | null; error: unknown }>): Promise<T> {
+  let r: { data: T | null; error: unknown }
+  try {
+    r = await appel()
+  } catch (e) {
+    throw erreurAuth(e)
+  }
+  if (r.error || !r.data) throw erreurAuth(r.error)
+  return r.data
+}
+
+export const authService = {
+  /**
+   * Crée le compte Better Auth, puis, avec sa session, la fiche `profils` en attente et les
+   * qualifications non confirmées (la RLS n'autorise que ça). Puis déconnexion :
+   * un compte en attente n'a pas de session.
+   */
+  async demanderAcces(d: DemandeAcces): Promise<void> {
+    if (isDemoMode) {
+      // Démo : le matricule 111111 existe déjà.
+      await wait(600)
+      if (d.matricule.trim() === '111111') throw new AppError('Ce matricule a déjà un compte.', 'matricule_existant')
+      return
+    }
+    const neon = requireNeon()
+    const matricule = d.matricule.replace(/\s+/g, '')
+    const data = await appelAuth(() =>
+      neon.auth.signUp.email({
+        email: matriculeVersEmail(matricule),
+        password: d.motDePasse,
+        name: `${d.grade} ${d.nomComplet.trim()}`,
+      }),
+    )
+    try {
+      const { error: e1 } = await neon.from('profils').insert({
+        id: data.user.id,
+        matricule,
+        grade: d.grade,
+        nom_complet: d.nomComplet.trim(),
+        unite: d.unite.trim(),
+      })
+      if (e1) throw toAppError(e1)
+      const { error: e2 } = await neon
+        .from('qualifications')
+        .insert(d.qualifications.map((poste) => ({ profil_id: data.user.id, poste })))
+      if (e2) throw toAppError(e2)
+    } finally {
+      await neon.auth.signOut()
+    }
+  },
+
+  async connexion({ matricule, motDePasse }: Identifiants): Promise<void> {
+    if (isDemoMode) {
+      // Démo : tout matricule passe, sauf 000000 (mauvais mot de passe) et 999999 (compte en attente).
+      await wait(500)
+      if (matricule.trim() === '000000') throw toAppError({ code: 'invalid_credentials' })
+      return verifierStatut(matricule.trim() === '999999' ? 'en_attente' : 'actif')
+    }
+    const neon = requireNeon()
+    const data = await appelAuth(() =>
+      neon.auth.signIn.email({ email: matriculeVersEmail(matricule), password: motDePasse }),
+    )
+    try {
+      const { data: profil, error: e2 } = await neon.from('profils').select('statut').eq('id', data.user.id).single()
+      if (e2) throw toAppError(e2)
+      verifierStatut(profil.statut as StatutCompte)
+    } catch (e) {
+      await neon.auth.signOut() // pas de session ouverte pour un compte non actif
+      throw e
+    }
+  },
+}

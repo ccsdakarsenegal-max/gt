@@ -19,7 +19,7 @@ Le poste (MC, FC…) n'est **pas** un rôle : c'est ce qu'on prend à chaque vac
 ## 3. Identifiant : matricule + mot de passe
 
 - Connexion par **matricule** et mot de passe. Pas d'e-mail : tout le personnel n'a pas d'adresse professionnelle, et on évite un service d'envoi d'e-mails.
-- Techniquement : le matricule devient l'identifiant Supabase `matricule@gt.local` (jamais affiché ni utilisé pour écrire).
+- Techniquement : le matricule devient l'identifiant Supabase `matricule@cidolfus.local` (jamais affiché ni utilisé pour écrire).
 - Mot de passe oublié → l'administrateur le réinitialise (pas d'e-mail de récupération).
 - Déconnexion automatique après 12 h (une vacation).
 
@@ -115,9 +115,24 @@ Accède à GT
 
 Écran d'administration (§ 4), statistiques, export PDF signé, application de store.
 
-## 11. Points à valider par Sam
+## 11. Points validés par Sam (15/12/2026)
+
+Les 4 points ci-dessous sont **validés tels que proposés**.
 
 1. Connexion par **matricule** (et non e-mail) — OK ?
 2. Inscription libre + validation par l'admin — OK, ou comptes créés uniquement par l'admin ?
 3. Supabase gratuit (Europe) pour le développement et le pilote, auto-hébergé pour la production — OK ?
 4. Rôle « Chef de salle » distinct de l'opérateur — correspond au fonctionnement réel de la salle ?
+
+## 12. Décisions de design
+
+- 15/12/2026 — Maquettes v2 noir et blanc : https://claude.ai/artifact/7qABsWjxpeBDgsaZtxM5oi
+- 15/12/2026 — Tableau de bord : **version A retenue** (vue de toute la salle : indicateurs, postes en carrousel, vols, radios). Version B écartée.
+- 15/12/2026 — Nom de l'application : **Cidolfus**. Adresse interne des comptes : `<matricule>@cidolfus.local`.
+- 15/12/2026 — Code v2 dans `app/` (React + Vite, depuis `raisu-starter-admin`). Le site v1 (`public/`) reste en ligne tant que la v2 n'est pas prête.
+- 15/12/2026 — Demande d'accès : les infos du profil partent dans les métadonnées de `signUp` ; un trigger créera `profils` (statut `en_attente`) et les qualifications non confirmées. **Réglage Supabase obligatoire : désactiver la confirmation par e-mail** (adresses internes `@cidolfus.local`, aucun e-mail envoyé).
+- 15/12/2026 — Grades proposés à l'inscription : Sgt, Sgt-chef, Adj, Adj-chef, Asp, S/Ltt, Ltt, Cne, Cdt, Lt-col, Col — **à confirmer par Sam**.
+- 15/12/2026 — Couleurs : plus de hachures. Deux couleurs seulement : **rouge** #C62828 (erreur, retard, panne, défaut) et **vert** #1B7F3B (armé, radio OK, étape faite). Le reste reste noir et blanc ; chaque état garde son mot.
+- 15/12/2026 — **Base de données : Neon** (au lieu de Supabase), choix de Sam. Projet `cidolfus` (id `empty-dream-37407806`), région AWS Frankfurt, compte Neon relié au GitHub raisu01. Connexion par **Neon Auth (Better Auth)**, vérification e-mail désactivée ; lecture/écriture depuis le navigateur par la **Data API** avec le JWT, sécurité par RLS (`auth.uid()`). Tables : `db/migrations/001_profils.sql` (appliquée le 15/12). Une demande d'accès crée le compte Better Auth puis la fiche `profils` en attente ; la RLS interdit à l'utilisateur de se mettre lui-même actif ou admin.
+- Point d'attention Neon : « n'importe qui sur le web peut créer un compte » (pas encore de restriction des inscriptions chez Neon). Sans fiche `profils` active, un compte n'ouvre rien dans l'app. Connexion Google (clés partagées Neon) activée par défaut : à couper avant la mise en service.
+- 15/12/2026 — Parcours vérifié de bout en bout sur Neon avec un compte fictif `TEST0001` : demande → fiche `en_attente` + qualifications non confirmées ; connexion refusée tant qu'en attente ; mauvais mot de passe et matricule déjà inscrit bien traduits ; après activation manuelle (`update profils set statut = 'actif'`), connexion acceptée. RLS vérifiée : l'utilisateur ne peut ni modifier sa fiche (rôle), ni créer une fiche active, ni se confirmer une qualification. **Compte TEST0001 à supprimer avant la mise en service** (identifiants dans `app/.env.local`, non versionné).
