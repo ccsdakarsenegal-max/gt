@@ -5,8 +5,10 @@ import { AdminPage } from '@/pages/AdminPage'
 import { ConnexionPage } from '@/pages/ConnexionPage'
 import { DemandeAccesPage } from '@/pages/DemandeAccesPage'
 import { DemandeEnvoyeePage } from '@/pages/DemandeEnvoyeePage'
+import { DetressePage } from '@/pages/DetressePage'
 import { JournalPage } from '@/pages/JournalPage'
 import { RadiosPage } from '@/pages/RadiosPage'
+import { RelevePage } from '@/pages/RelevePage'
 import { TableauPage } from '@/pages/TableauPage'
 import { VolsPage } from '@/pages/VolsPage'
 
@@ -26,6 +28,8 @@ const router = createHashRouter([
           { path: '/radios', element: <RadiosPage /> },
           { path: '/journal', element: <JournalPage /> },
           { path: '/admin', element: <AdminPage /> },
+          { path: '/detresse', element: <DetressePage /> },
+          { path: '/releve', element: <RelevePage /> },
         ],
       },
       { path: '*', element: <Navigate to="/" replace /> },

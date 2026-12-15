@@ -3,13 +3,14 @@ import { Navigate, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { ErrorState, Skeleton } from '@/components/ui'
 import { cn } from '@/lib/cn'
 import { heureZ } from '@/lib/temps'
-import { useDeconnexion, useMoi } from '@/hooks/useSalle'
+import { useDeconnexion, useDetresses, useMoi } from '@/hooks/useSalle'
 
 const ONGLETS = [
   ['/', 'Tableau'],
   ['/vols', 'Vols'],
   ['/radios', 'Radios'],
   ['/journal', 'Main courante'],
+  ['/releve', 'Relève'],
 ] as const
 
 function Horloge() {
@@ -26,6 +27,8 @@ export function AppLayout() {
   const moi = useMoi()
   const navigate = useNavigate()
   const deconnexion = useDeconnexion()
+  const detresses = useDetresses()
+  const enDetresse = detresses.data?.find((d) => !d.close_le)
 
   if (moi.isPending)
     return (
@@ -62,7 +65,13 @@ export function AppLayout() {
               </NavLink>
             ))}
           </nav>
-          <div className="ml-auto flex items-center gap-3">
+          <div className="ml-auto flex items-center gap-2 sm:gap-3">
+            <NavLink
+              to="/detresse"
+              className="flex h-11 items-center rounded-control bg-danger px-3 text-sm font-bold tracking-wide text-white hover:brightness-110"
+            >
+              DÉTRESSE
+            </NavLink>
             <Horloge />
             <span className="hidden text-sm text-text-muted sm:inline">
               {moi.data.grade} {moi.data.nomComplet}
@@ -80,6 +89,15 @@ export function AppLayout() {
         </div>
       </header>
 
+      {enDetresse && (
+        <NavLink
+          to="/detresse"
+          role="alert"
+          className="block bg-danger px-4 py-2.5 text-center text-sm font-bold text-white"
+        >
+          DÉTRESSE EN COURS depuis {heureZ(enDetresse.ouverte_le)} — ouvrir la check-list
+        </NavLink>
+      )}
       <main className="mx-auto max-w-5xl px-4 py-5">
         <Outlet context={moi.data} />
       </main>
@@ -88,11 +106,11 @@ export function AppLayout() {
         aria-label="Navigation principale"
         className={cn(
           'fixed inset-x-0 bottom-0 z-20 grid gap-1 bg-surface px-2 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] shadow-[0_-1px_0_var(--color-border)] md:hidden',
-          onglets.length > 4 ? 'grid-cols-5' : 'grid-cols-4',
+          onglets.length > 5 ? 'grid-cols-6' : 'grid-cols-5',
         )}
       >
         {onglets.map(([to, nom]) => (
-          <NavLink key={to} to={to} end className={(s) => cn(lien(s), 'px-1 text-[13px]')}>
+          <NavLink key={to} to={to} end className={(s) => cn(lien(s), 'px-0.5 text-[12px]')}>
             {nom === 'Main courante' ? 'Journal' : nom}
           </NavLink>
         ))}

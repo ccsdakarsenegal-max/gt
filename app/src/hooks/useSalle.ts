@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { adminService, type Compte } from '@/services/admin.service'
 import type { CodePoste, StatutCompte } from '@/services/auth.service'
+import { detresseService } from '@/services/detresse.service'
+import { releveService } from '@/services/releve.service'
 import { journalService } from '@/services/journal.service'
 import { postesService } from '@/services/postes.service'
 import { radiosService, type EtatRadio } from '@/services/radios.service'
@@ -80,3 +82,16 @@ export function useValiderCompte() {
     onSettled: () => [['comptes'], cles.journal, cles.moi].forEach((k) => qc.invalidateQueries({ queryKey: k })),
   })
 }
+
+export const useDetresses = () => useQuery({ queryKey: ['detresses'], queryFn: detresseService.recentes, ...DIRECT })
+export const useOuvrirDetresse = () => useEcriture(() => detresseService.ouvrir(), ['detresses'])
+export const useCocherDetresse = () =>
+  useEcriture((v: { id: string; code: string }) => detresseService.cocher(v.id, v.code), ['detresses'])
+export const useClore = () =>
+  useEcriture((v: { id: string; resume: string }) => detresseService.clore(v.id, v.resume), ['detresses'])
+
+export const useReleves = () => useQuery({ queryKey: ['releves'], queryFn: releveService.recentes, ...DIRECT })
+export const useSignerReleve = () =>
+  useEcriture((contenu: string) => releveService.signer(contenu), ['releves'], cles.postes)
+export const usePrendreConnaissance = () =>
+  useEcriture((id: string) => releveService.prendreConnaissance(id), ['releves'])
