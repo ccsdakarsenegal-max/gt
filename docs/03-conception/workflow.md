@@ -148,6 +148,10 @@ Les 4 points ci-dessous sont **validés tels que proposés**.
 - Relève (migration 005) : le chef de salle (ou l'admin) génère le compte rendu (postes, radios, vols, points à suivre, événements importants du jour) et le signe ; la signature libère tous les postes ; l'entrant, forcément une autre personne, prend connaissance. Deux horodatages, rien ne se modifie ensuite.
 - Pas encore faits : Feuille de route, déconnexion automatique à 12 h, mode hors ligne (PWA).
 
+### 19/12/2026 — Administration
+
+- Écran Administration complet (comptes, invitations, postes, historique, badge des demandes) et limite du mot de passe oublié : voir `administration.md`. Migration `009_administration.sql`, à appliquer sur Neon **avant** la mise en ligne.
+
 ### 19/12/2026 — Suivi de vol (migration 008, à appliquer avant la mise en ligne)
 
 - États affichés : Prévus, Retardés, En l'air (Décollé ou Dérouté), En escale, Atterris, Annulés. Chaque vol est dans un seul état.

@@ -1,12 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { adminService, type Compte } from '@/services/admin.service'
-import type { CodePoste, StatutCompte } from '@/services/auth.service'
+import { adminService } from '@/services/admin.service'
 import { detresseService } from '@/services/detresse.service'
 import { releveService } from '@/services/releve.service'
 import { journalService } from '@/services/journal.service'
 import { postesService } from '@/services/postes.service'
 import { radiosService, type EtatRadio } from '@/services/radios.service'
-import { sessionService, type Role } from '@/services/session.service'
+import { sessionService } from '@/services/session.service'
 import { volsService, type Action, type NouveauVol, type Saisie, type Vol } from '@/services/vols.service'
 
 // ponytail: rafraîchissement toutes les 10 s pour le partage en direct ; passer au temps réel si besoin.
@@ -71,23 +70,6 @@ export const useMajRadio = () =>
 export function useDeconnexion() {
   const qc = useQueryClient()
   return useMutation({ mutationFn: sessionService.deconnexion, onSettled: () => qc.clear() })
-}
-
-export const useComptes = () => useQuery({ queryKey: ['comptes'], queryFn: adminService.comptes })
-
-export function useValiderCompte() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: async (v: {
-      compte: Compte
-      quals: CodePoste[]
-      champs: Partial<{ statut: StatutCompte; role: Role }>
-    }) => {
-      await adminService.confirmerQualifications(v.compte, v.quals)
-      if (Object.keys(v.champs).length) await adminService.modifier(v.compte.id, v.champs)
-    },
-    onSettled: () => [['comptes'], cles.journal, cles.moi].forEach((k) => qc.invalidateQueries({ queryKey: k })),
-  })
 }
 
 export const useDetresses = () => useQuery({ queryKey: ['detresses'], queryFn: detresseService.recentes, ...DIRECT })
