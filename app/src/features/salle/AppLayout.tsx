@@ -14,7 +14,7 @@ type Lien = { to: string; nom: string; court: string; icone: keyof typeof ICONES
 const LIENS: Lien[] = [
   { to: '/', nom: 'Tableau de bord', court: 'Tableau', icone: 'tableau', mobile: true },
   { to: '/poste', nom: 'Mon poste', court: 'Poste', icone: 'poste', mobile: true },
-  { to: '/vols', nom: 'Vols du jour', court: 'Vols', icone: 'vols', mobile: true },
+  { to: '/vols', nom: 'Suivi des vols', court: 'Vols', icone: 'vols', mobile: true },
   { to: '/radios', nom: 'Radios', court: 'Radios', icone: 'radios', mobile: false },
   { to: '/journal', nom: 'Main courante', court: 'Journal', icone: 'journal', mobile: true },
   { to: '/releve', nom: 'Relève', court: 'Relève', icone: 'releve', mobile: true },

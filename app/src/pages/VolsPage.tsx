@@ -1,22 +1,24 @@
 import { useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Alerte, Button, Card, EmptyState, Input, QueryState, Select, Skeleton } from '@/components/ui'
-import { useCreerVol, useModifierVol, useVols } from '@/hooks/useSalle'
+import { CarteVol } from '@/features/vols/CarteVol'
+import { useMaintenant } from '@/hooks/useMaintenant'
+import { useCreerVol, useVols } from '@/hooks/useSalle'
 import { cn } from '@/lib/cn'
-import { Pastille } from '@/features/salle/Pastille'
 import {
+  compterEtats,
   ESCADRONS,
-  estEnRetard,
-  FPL,
+  ETATS,
+  etatVol,
   jourUtc,
-  PHASES,
   TAGS,
   validerVol,
+  type EtatVol,
   type NouveauVol,
-  type Vol,
 } from '@/services/vols.service'
 
-const PETIT_SELECT =
-  'h-11 w-full rounded-control bg-muted px-2.5 text-sm font-semibold outline-none focus:bg-surface focus:shadow-[inset_0_0_0_2px_var(--color-brand)]'
+const GRILLE = 'grid items-start gap-3 sm:grid-cols-2 xl:grid-cols-3'
+const FILTRES = [undefined, ...(Object.keys(ETATS) as EtatVol[])]
 
 function FormulaireVol({ onFini }: { onFini: () => void }) {
   const creer = useCreerVol()
@@ -27,6 +29,7 @@ function FormulaireVol({ onFini }: { onFini: () => void }) {
     const f = new FormData(e.currentTarget)
     const v = (k: string) => String(f.get(k) ?? '').trim()
     const vol: NouveauVol = {
+      jour: v('jour'),
       escadron: v('escadron'),
       tag: v('tag'),
       indicatif: v('indicatif').toUpperCase(),
@@ -47,7 +50,7 @@ function FormulaireVol({ onFini }: { onFini: () => void }) {
   return (
     <Card>
       <form onSubmit={onSubmit} noValidate className="space-y-4">
-        <h2 className="text-base font-semibold">Nouveau vol · {jourUtc()}</h2>
+        <h2 className="text-base font-semibold">Nouveau vol</h2>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <Input name="indicatif" label="Indicatif" autoCapitalize="characters" error={erreurs.indicatif} />
           <Input
@@ -56,6 +59,16 @@ function FormulaireVol({ onFini }: { onFini: () => void }) {
             autoCapitalize="characters"
             error={erreurs.immatriculation}
           />
+          <div className="col-span-2">
+            <Input
+              name="jour"
+              type="date"
+              label="Date du vol (UTC)"
+              defaultValue={jourUtc()}
+              min={jourUtc()}
+              error={erreurs.jour}
+            />
+          </div>
           <Input name="h_dep" label="H/DEP (Z)" inputMode="numeric" placeholder="1350" error={erreurs.h_dep} />
           <Input name="h_att" label="H/ATT (Z)" inputMode="numeric" placeholder="1520" error={erreurs.h_att} />
           <Input
@@ -103,102 +116,79 @@ function FormulaireVol({ onFini }: { onFini: () => void }) {
   )
 }
 
-function CarteVol({ v }: { v: Vol }) {
-  const modifier = useModifierVol()
-  const retard = estEnRetard(v)
-  const annule = v.phase === 'Annulé'
-  return (
-    <Card className={cn('space-y-3', annule && 'opacity-60')}>
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className={cn('font-mono text-lg font-bold', annule && 'line-through')}>{v.indicatif}</p>
-          <p className="truncate text-xs text-text-muted">
-            {[v.immatriculation, v.escadron, v.aeronef, v.mission].filter(Boolean).join(' · ')}
-          </p>
-        </div>
-        <div className="flex flex-wrap justify-end gap-1.5">
-          {v.tag && <Pastille ton="noir">{v.tag}</Pastille>}
-          {retard && <Pastille ton="rouge">Retard</Pastille>}
-          {v.phase === 'Dérouté' && <Pastille ton="rouge">Dérouté</Pastille>}
-          {v.phase === 'Atterri' && <Pastille ton="vert">Atterri</Pastille>}
-        </div>
-      </div>
-      <p className="font-mono text-sm">
-        {v.depart} → {v.arrivee} · H/DEP <strong>{v.h_dep.slice(0, 5).replace(':', '')}Z</strong>
-        {v.h_att && (
-          <>
-            {' '}
-            · H/ATT <strong>{v.h_att.slice(0, 5).replace(':', '')}Z</strong>
-          </>
-        )}
-      </p>
-      <div className="grid grid-cols-2 gap-2">
-        <label className="space-y-1 text-xs font-semibold text-text-muted">
-          Phase
-          <select
-            className={PETIT_SELECT}
-            value={v.phase}
-            disabled={modifier.isPending}
-            onChange={(e) => modifier.mutate({ id: v.id, champs: { phase: e.target.value as Vol['phase'] } })}
-          >
-            {PHASES.map((p) => (
-              <option key={p}>{p}</option>
-            ))}
-          </select>
-        </label>
-        <label className="space-y-1 text-xs font-semibold text-text-muted">
-          FPL
-          <select
-            className={PETIT_SELECT}
-            value={v.fpl}
-            disabled={modifier.isPending}
-            onChange={(e) => modifier.mutate({ id: v.id, champs: { fpl: e.target.value as Vol['fpl'] } })}
-          >
-            {FPL.map((p) => (
-              <option key={p}>{p}</option>
-            ))}
-          </select>
-        </label>
-      </div>
-      {modifier.isError && <Alerte>{modifier.error.message}</Alerte>}
-    </Card>
-  )
-}
-
 export function VolsPage() {
   const vols = useVols()
+  const maintenant = useMaintenant()
   const [ajout, setAjout] = useState(false)
+  // Le filtre est dans l'adresse : le tableau de bord ouvre /vols?etat=en-l-air.
+  const [params, setParams] = useSearchParams()
+  const filtre = FILTRES.find((e) => e && e === params.get('etat'))
+  const nombres = vols.data && compterEtats(vols.data, maintenant)
+
   return (
     <div className="space-y-5">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-[650] tracking-[-0.02em]">Vols du jour</h1>
+          <h1 className="text-2xl font-[650] tracking-[-0.02em]">Suivi des vols</h1>
           <p className="mt-1 text-sm text-text-muted">
-            Retard signalé 15 min après l'H/DEP. Un vol ne se supprime pas : « Annulé ».
+            Vols du jour et tous ceux qui ne sont pas terminés, même d'un autre jour. Heures UTC (Z).
           </p>
         </div>
-        {!ajout && <Button onClick={() => setAjout(true)}>Nouveau vol</Button>}
+        {!ajout && (
+          <Button className="shrink-0" onClick={() => setAjout(true)}>
+            Nouveau vol
+          </Button>
+        )}
       </div>
       {ajout && <FormulaireVol onFini={() => setAjout(false)} />}
+
+      <div role="group" aria-label="Filtrer par état" className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-7">
+        {FILTRES.map((e) => (
+          <button
+            key={e ?? 'tous'}
+            type="button"
+            aria-pressed={filtre === e}
+            onClick={() => setParams(e ? { etat: e } : {}, { replace: true })}
+            className={cn(
+              'flex h-11 items-center justify-between gap-2 rounded-control px-3.5 text-sm font-semibold',
+              !e && 'col-span-2 xl:col-span-1',
+              filtre === e
+                ? 'bg-brand text-brand-foreground'
+                : cn('bg-surface hover:bg-border-strong', e === 'retarde' && !!nombres?.retarde && 'text-danger-text'),
+            )}
+          >
+            {e ? ETATS[e] : 'Tous'}
+            <span className="font-mono">{nombres ? (e ? nombres[e] : vols.data!.length) : '–'}</span>
+          </button>
+        ))}
+      </div>
+
       <QueryState
         query={vols}
         skeleton={
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className={GRILLE}>
             {Array.from({ length: 3 }, (_, i) => (
-              <Skeleton key={i} className="h-48 rounded-card" />
+              <Skeleton key={i} className="h-80 rounded-card" />
             ))}
           </div>
         }
         isEmpty={(l) => l.length === 0}
-        empty={<EmptyState title="Aucun vol aujourd'hui" description="Saisissez le premier vol de la journée." />}
+        empty={<EmptyState title="Aucun vol à suivre" description="Saisissez le premier vol de la journée." />}
       >
-        {(liste) => (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {liste.map((v) => (
-              <CarteVol key={v.id} v={v} />
-            ))}
-          </div>
-        )}
+        {(liste) => {
+          const visibles = filtre ? liste.filter((v) => etatVol(v, maintenant) === filtre) : liste
+          if (filtre && !visibles.length)
+            return (
+              <EmptyState title={`${ETATS[filtre]} : aucun vol`} description="Touchez « Tous » pour tout revoir." />
+            )
+          return (
+            <div className={GRILLE}>
+              {visibles.map((v) => (
+                <CarteVol key={v.id} v={v} maintenant={maintenant} />
+              ))}
+            </div>
+          )
+        }}
       </QueryState>
     </div>
   )

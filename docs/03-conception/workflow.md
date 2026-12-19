@@ -151,3 +151,12 @@ Les 4 points ci-dessous sont **validés tels que proposés**.
 ### 19/12/2026 — Administration
 
 - Écran Administration complet (comptes, invitations, postes, historique, badge des demandes) et limite du mot de passe oublié : voir `administration.md`. Migration `009_administration.sql`, à appliquer sur Neon **avant** la mise en ligne.
+
+### 19/12/2026 — Suivi de vol (migration 008, à appliquer avant la mise en ligne)
+
+- États affichés : Prévus, Retardés, En l'air (Décollé ou Dérouté), En escale, Atterris, Annulés. Chaque vol est dans un seul état.
+- Transitions, heures réelles et historique (`vols_historique`) contrôlés par la base (trigger `trace_vol`). Heure réelle = heure du serveur, ou heure saisie (jamais future, jamais avant l'étape précédente).
+- Report : même vol, phase « Retardé », nouvelle date et heures ; le premier départ prévu est gardé.
+- Vue `vols_suivis` : vols du jour UTC + tout vol non terminé d'un autre jour. Les anciens vols jamais clos réapparaissent donc : les clore une fois (Atterrir ou Annuler).
+- Clic erroné : « Historique » puis « Corriger la dernière action » (motif obligatoire, trace conservée, fonction `corriger_vol`).
+- Mise en ligne : 1) appliquer `008` sur Neon ; 2) rafraîchir le cache de schéma de la Data API ; 3) merger. Dans l'autre ordre, la liste des vols est en erreur.
