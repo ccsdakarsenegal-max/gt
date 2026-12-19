@@ -147,3 +147,12 @@ Les 4 points ci-dessous sont **validés tels que proposés**.
 - DÉTRESSE (migration 005) : bouton rouge toujours visible dans l'en-tête, bandeau rouge sur tous les écrans tant qu'une détresse est ouverte (une seule à la fois), points A (recueil) et B (actions) horodatés à la seconde avec leur auteur, clôture avec résumé obligatoire → entrée « Important ».
 - Relève (migration 005) : le chef de salle (ou l'admin) génère le compte rendu (postes, radios, vols, points à suivre, événements importants du jour) et le signe ; la signature libère tous les postes ; l'entrant, forcément une autre personne, prend connaissance. Deux horodatages, rien ne se modifie ensuite.
 - Pas encore faits : Feuille de route, déconnexion automatique à 12 h, mode hors ligne (PWA).
+
+### 19/12/2026 — Suivi de vol (migration 008, à appliquer avant la mise en ligne)
+
+- États affichés : Prévus, Retardés, En l'air (Décollé ou Dérouté), En escale, Atterris, Annulés. Chaque vol est dans un seul état.
+- Transitions, heures réelles et historique (`vols_historique`) contrôlés par la base (trigger `trace_vol`). Heure réelle = heure du serveur, ou heure saisie (jamais future, jamais avant l'étape précédente).
+- Report : même vol, phase « Retardé », nouvelle date et heures ; le premier départ prévu est gardé.
+- Vue `vols_suivis` : vols du jour UTC + tout vol non terminé d'un autre jour. Les anciens vols jamais clos réapparaissent donc : les clore une fois (Atterrir ou Annuler).
+- Clic erroné : « Historique » puis « Corriger la dernière action » (motif obligatoire, trace conservée, fonction `corriger_vol`).
+- Mise en ligne : 1) appliquer `008` sur Neon ; 2) rafraîchir le cache de schéma de la Data API ; 3) merger. Dans l'autre ordre, la liste des vols est en erreur.
