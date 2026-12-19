@@ -5,3 +5,14 @@ export function heureZ(d: string | Date = new Date()): string {
 
 export const signature = (p: { grade: string; nom_complet: string } | null | undefined) =>
   p ? `${p.grade} ${p.nom_complet}` : '—'
+
+/** « 42 min », « 1 h 05 », « 2 j 3 h ». */
+export function duree(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`
+  const h = Math.floor(minutes / 60)
+  if (h < 48) return `${h} h ${String(minutes % 60).padStart(2, '0')}`
+  return `${Math.floor(h / 24)} j ${h % 24} h`
+}
+
+/** « 20/12 » à partir d'une date ISO (jour UTC). */
+export const jourCourt = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`

@@ -1,12 +1,22 @@
 import { Link, useOutletContext } from 'react-router-dom'
-import { Card, QueryState, Skeleton } from '@/components/ui'
+import { Alerte, Card, QueryState, Skeleton } from '@/components/ui'
+import { useMaintenant } from '@/hooks/useMaintenant'
 import { usePostes, useRadios, useVols } from '@/hooks/useSalle'
-import { signature } from '@/lib/temps'
+import { jourCourt, signature } from '@/lib/temps'
 import { MonPoste } from '@/features/salle/MonPoste'
 import { Pastille } from '@/features/salle/Pastille'
+import { EtatPastille } from '@/features/vols/EtatPastille'
 import { etatPoste } from '@/services/postes.service'
 import type { Moi } from '@/services/session.service'
-import { estEnRetard } from '@/services/vols.service'
+import {
+  compterEtats,
+  depassement,
+  ETATS as ETATS_VOL,
+  etatVol,
+  jourUtc,
+  type EtatVol,
+  type Vol,
+} from '@/services/vols.service'
 
 const ETATS = {
   libre: ['Libre', 'neutre'],
@@ -19,11 +29,14 @@ function Compteur({
   label,
   valeur,
   alerte,
+  note,
   to,
 }: {
   label: string
   valeur: number | string
   alerte?: boolean
+  /** Précision à traiter, en rouge sous le chiffre. */
+  note?: string
   to: string
 }) {
   return (
@@ -33,7 +46,48 @@ function Compteur({
         {label}
       </p>
       <p className={`mt-1 font-mono text-3xl font-bold ${alerte ? 'text-danger-text' : ''}`}>{valeur}</p>
+      {note && <p className="mt-1 text-xs font-semibold text-danger-text">{note}</p>}
     </Link>
+  )
+}
+
+const MAX_ACTIFS = 6
+const RANG: Partial<Record<EtatVol, number>> = { 'en-l-air': 0, escale: 0, retarde: 1, prevu: 2 }
+
+/** Vols en l'air et en escale, puis retards et prochains départs (maquette du tableau de bord). */
+function VolsActifs({ vols, maintenant }: { vols: Vol[]; maintenant: Date }) {
+  const actifs = vols
+    .map((v) => ({ v, etat: etatVol(v, maintenant) }))
+    .filter((x) => x.etat in RANG)
+    .sort((a, b) => RANG[a.etat]! - RANG[b.etat]!)
+    .slice(0, MAX_ACTIFS)
+  if (!actifs.length) return null
+  return (
+    <Card className="px-0 pt-4 pb-1">
+      <h3 className="px-4 pb-1 text-sm font-semibold sm:px-5">En l'air et prochains départs</h3>
+      <ul>
+        {actifs.map(({ v, etat }) => (
+          <li key={v.id} className="shadow-[0_1px_0_var(--color-border)] last:shadow-none">
+            <Link
+              to={`/vols?etat=${etat}`}
+              className="flex min-h-14 items-center justify-between gap-3 px-4 py-2.5 hover:bg-muted sm:px-5"
+            >
+              <span className="min-w-0 font-mono text-sm">
+                <strong className="block">{v.indicatif}</strong>
+                <span className="block text-xs text-text-muted">
+                  {v.depart} → {v.arrivee_reelle || v.arrivee} ·{' '}
+                  {v.jour !== jourUtc(maintenant) && `${jourCourt(v.jour)} `}
+                  {v.h_dep.slice(0, 5).replace(':', '')}Z
+                </span>
+              </span>
+              <span className="flex flex-wrap justify-end gap-1.5">
+                <EtatPastille v={v} maintenant={maintenant} />
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Card>
   )
 }
 
@@ -42,7 +96,9 @@ export function TableauPage() {
   const postes = usePostes()
   const vols = useVols()
   const radios = useRadios()
-  const nbRetards = vols.data?.filter((v) => estEnRetard(v)).length ?? 0
+  const maintenant = useMaintenant()
+  const nbVols = vols.data && compterEtats(vols.data, maintenant)
+  const nbDepasses = vols.data?.filter((v) => depassement(v, maintenant) > 0).length ?? 0
   const nbPannes = radios.data?.filter((r) => r.etat === 'panne').length ?? 0
   const nbArmes = postes.data?.filter((p) => etatPoste(p) === 'arme').length
 
@@ -50,12 +106,35 @@ export function TableauPage() {
     <div className="space-y-5">
       <h1 className="text-2xl font-[650] tracking-[-0.02em]">Tableau de bord</h1>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3">
         <Compteur label="Postes armés" valeur={nbArmes === undefined ? '–' : `${nbArmes}/6`} to="/" />
-        <Compteur label="Vols du jour" valeur={vols.data?.length ?? '–'} to="/vols" />
-        <Compteur label="Retards" valeur={vols.data ? nbRetards : '–'} alerte={nbRetards > 0} to="/vols" />
         <Compteur label="Radios en panne" valeur={radios.data ? nbPannes : '–'} alerte={nbPannes > 0} to="/radios" />
       </div>
+
+      <section aria-labelledby="titre-vols" className="space-y-3">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 id="titre-vols" className="text-base font-semibold">
+            Vols
+          </h2>
+          <Link to="/vols" className="py-2 text-sm font-semibold underline">
+            Tout voir{vols.data && ` (${vols.data.length})`}
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+          {(Object.keys(ETATS_VOL) as EtatVol[]).map((e) => (
+            <Compteur
+              key={e}
+              label={ETATS_VOL[e]}
+              valeur={nbVols ? nbVols[e] : '–'}
+              alerte={e === 'retarde' && !!nbVols?.retarde}
+              note={e === 'en-l-air' && nbDepasses ? `dont ${nbDepasses} après l'H/ATT` : undefined}
+              to={`/vols?etat=${e}`}
+            />
+          ))}
+        </div>
+        {vols.isError && <Alerte>{vols.error.message}</Alerte>}
+        {vols.data && <VolsActifs vols={vols.data} maintenant={maintenant} />}
+      </section>
 
       <QueryState
         query={postes}
