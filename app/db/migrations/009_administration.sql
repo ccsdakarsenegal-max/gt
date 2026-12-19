@@ -9,7 +9,12 @@
 alter table public.invitations
   add column cree_par uuid default auth.uid() references public.profils (id),
   add column expire_le timestamptz not null default now() + interval '7 days',
-  add column annulee_le timestamptz;
+  add column annulee_le timestamptz,
+  add column utilisee_par uuid; -- sans clé étrangère : une 2e clé vers profils casserait la jointure « auteur »
+
+-- « ab12 » et « AB12 » sont la même personne (l'adresse de connexion ignore déjà la casse).
+-- Si cette ligne échoue, deux fiches ne diffèrent que par la casse : à régler à la main avant de continuer.
+create unique index profils_matricule_sans_casse on public.profils (upper(matricule));
 
 grant select, insert (matricule, role), update (annulee_le) on public.invitations to authenticated;
 create policy invitations_admin_lire on public.invitations for select to authenticated using (est_admin());
@@ -28,7 +33,7 @@ begin
     if new.matricule !~ '^[A-Z0-9._-]{2,30}$' then
       raise exception 'Matricule invalide : 2 à 30 lettres ou chiffres.' using errcode = '23514';
     end if;
-    new.cree_le := now(); new.utilisee_le := null; new.annulee_le := null; new.cree_par := auth.uid();
+    new.cree_le := now(); new.utilisee_le := null; new.utilisee_par := null; new.annulee_le := null; new.cree_par := auth.uid();
     new.expire_le := now() + interval '7 days';
     action := 'créée';
   else
@@ -70,7 +75,7 @@ create trigger regles_invitation before insert or update on public.invitations
 create or replace function public.appliquer_invitation() returns trigger language plpgsql security definer set search_path = public as $$
 declare r text;
 begin
-  update invitations set utilisee_le = now()
+  update invitations set utilisee_le = now(), utilisee_par = new.id
     where upper(matricule) = upper(new.matricule) and utilisee_le is null and annulee_le is null and expire_le > now()
     returning role into r;
   if r is null then return null; end if;
@@ -85,8 +90,7 @@ end $$;
 create or replace function public.confirmer_si_invite() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   if not new.confirmee and exists (
-    select 1 from invitations i join profils p on upper(p.matricule) = upper(i.matricule)
-    where p.id = new.profil_id and i.utilisee_le > now() - interval '10 minutes'
+    select 1 from invitations where utilisee_par = new.profil_id and utilisee_le > now() - interval '10 minutes'
   ) then
     update qualifications set confirmee = true where profil_id = new.profil_id and poste = new.poste;
   end if;

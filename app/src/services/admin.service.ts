@@ -79,10 +79,12 @@ export const CATEGORIES = [
   ['postes', 'Postes'],
 ] as const
 export type Categorie = (typeof CATEGORIES)[number][0]
-const MOTIFS: Record<Exclude<Categorie, 'tout'>, string> = {
-  comptes: 'Compte %',
-  invitations: 'Invitation %',
-  postes: 'Poste % libéré par %',
+// Motifs ancrés sur le texte fixe de la base (« _ » = un caractère, codes de 2 ou 3 lettres) : un nom d'opérateur
+// contenant « libéré par » ne peut pas faire passer une autre entrée pour une action d'administration.
+export const MOTIFS: Record<Exclude<Categorie, 'tout'>, string[]> = {
+  comptes: ['Compte %'],
+  invitations: ['Invitation %'],
+  postes: ['Poste __ libéré par %', 'Poste ___ libéré par %'],
 }
 
 function exigerLigne(lignes: unknown[] | null) {
@@ -173,18 +175,12 @@ export const adminService = {
 
   /** Seules les entrées « auto » comptent : écrites par la base, personne ne peut les imiter. */
   async historique(categorie: Categorie, recherche: string, limite: number): Promise<Entree[]> {
+    const motifs = categorie === 'tout' ? Object.values(MOTIFS).flat() : MOTIFS[categorie]
     let q = requireNeon()
       .from('journal')
       .select('id, horodatage, type, texte, important, auteur:profils(grade, nom_complet)')
       .eq('type', 'auto')
-    q =
-      categorie === 'tout'
-        ? q.or(
-            Object.values(MOTIFS)
-              .map((m) => `texte.like.${m.replaceAll('%', '*')}`)
-              .join(','),
-          )
-        : q.like('texte', MOTIFS[categorie])
+      .or(motifs.map((m) => `texte.like.${m.replaceAll('%', '*')}`).join(','))
     const mot = recherche.trim().replace(/[\\%_*]/g, '')
     if (mot) q = q.ilike('texte', `%${mot}%`)
     return resultat<Entree[]>(q.order('horodatage', { ascending: false }).limit(limite))

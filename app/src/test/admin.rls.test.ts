@@ -3,6 +3,7 @@
 // puis chaque requête part avec le rôle « authenticated » et l'identité d'une personne, comme via la Data API.
 import { PGlite } from '@electric-sql/pglite'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { MOTIFS } from '@/services/admin.service'
 
 const MIGRATIONS = import.meta.glob<string>('/db/migrations/*.sql', { query: '?raw', import: 'default', eager: true })
 const id = (n: number) => `00000000-0000-0000-0000-00000000000${n}`
@@ -116,6 +117,22 @@ describe('invitations', () => {
       { poste: 'MC', confirmee: false },
     ])
   })
+})
+
+it('matricule unique sans tenir compte de la casse', async () => {
+  await expect(inscrire(NOUVEAU, 'o1')).rejects.toThrow(/profils_matricule_sans_casse/)
+})
+
+it('historique : un nom piégé ne fait pas passer un armement pour une libération', async () => {
+  const trouver = async () =>
+    (await db.query('select texte from journal where texte like any ($1)', [MOTIFS.postes])).rows
+  await db.exec(`update profils set nom_complet = 'X libéré par Y' where id = '${OPERATEUR}'`)
+  await en(OPERATEUR, `insert into prises_de_service (poste_code) values ('FC')`)
+  await en(OPERATEUR, 'update prises_de_service set fin = now()')
+  expect(await trouver()).toHaveLength(0)
+  await en(OPERATEUR, `insert into prises_de_service (poste_code) values ('FC')`)
+  await en(ADMIN, `update prises_de_service set fin = now(), liberation_motif = 'oubli' where fin is null`)
+  expect(await trouver()).toHaveLength(1)
 })
 
 describe('libération d’un poste', () => {

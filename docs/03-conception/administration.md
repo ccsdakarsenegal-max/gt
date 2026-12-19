@@ -18,7 +18,7 @@ Date : 19/12/2026 · Code : `app/src/pages/AdminPage.tsx`, `app/src/features/adm
 
 ## 2. Mise en service (accord de Sam requis)
 
-1. Appliquer `009_administration.sql` sur Neon, en une transaction. Elle ne supprime rien.
+1. Appliquer `009_administration.sql` sur Neon, en une transaction. Elle ne supprime rien. Elle échoue sans rien changer si deux fiches existantes ont le même matricule à la casse près : régler ce doublon d'abord.
 2. Neon > Data API > rafraîchir le cache de schéma (nouvelles colonnes).
 3. Ensuite seulement, fusionner la PR : le merge met le site en ligne. Dans l'ordre inverse, Invitations et « Libérer » afficheraient une erreur.
 
