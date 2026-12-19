@@ -4,12 +4,13 @@ import { ErrorState, Skeleton } from '@/components/ui'
 import { cn } from '@/lib/cn'
 import { heureZ } from '@/lib/temps'
 import { useDeconnexion, useDetresses, useMoi, usePostes, usePrefetch } from '@/hooks/useSalle'
+import { useDemandesEnAttente } from '@/hooks/useAdmin'
 import { useReveal } from '@/hooks/useReveal'
 import { ICONES } from './Icones'
 
 type Lien = { to: string; nom: string; court: string; icone: keyof typeof ICONES; mobile: boolean }
 
-// Ordre et libellés de la maquette (Main / M-Onglets). « Comptes » s'ajoute pour l'administrateur.
+// Ordre et libellés de la maquette (Main / M-Onglets). « Administration » s'ajoute pour l'administrateur.
 const LIENS: Lien[] = [
   { to: '/', nom: 'Tableau de bord', court: 'Tableau', icone: 'tableau', mobile: true },
   { to: '/poste', nom: 'Mon poste', court: 'Poste', icone: 'poste', mobile: true },
@@ -18,7 +19,7 @@ const LIENS: Lien[] = [
   { to: '/journal', nom: 'Main courante', court: 'Journal', icone: 'journal', mobile: true },
   { to: '/releve', nom: 'Relève', court: 'Relève', icone: 'releve', mobile: true },
 ]
-const COMPTES: Lien = { to: '/admin', nom: 'Comptes', court: 'Comptes', icone: 'comptes', mobile: true }
+const ADMINISTRATION: Lien = { to: '/admin', nom: 'Administration', court: 'Admin', icone: 'comptes', mobile: true }
 
 const heure = (fuseau: string, d: Date) =>
   new Intl.DateTimeFormat('fr-FR', { timeZone: fuseau, hour: '2-digit', minute: '2-digit' }).format(d)
@@ -49,6 +50,24 @@ function Horloges() {
   )
 }
 
+/** Demandes d'accès à traiter : rouge = action requise. */
+function BadgeDemandes({ nombre, className }: { nombre: number; className?: string }) {
+  if (!nombre) return null
+  return (
+    <span
+      className={cn(
+        'grid h-5 min-w-5 place-items-center rounded-full bg-danger px-1.5 text-[11px] font-bold text-white tabular-nums',
+        className,
+      )}
+    >
+      <span aria-hidden>{nombre}</span>
+      <span className="sr-only">
+        {nombre} demande{nombre > 1 ? 's' : ''} d'accès en attente
+      </span>
+    </span>
+  )
+}
+
 /** Cadre des écrans connectés (maquette Main) : en-tête 64 px, barre latérale 240 px, onglets en bas sur téléphone. */
 export function AppLayout() {
   const moi = useMoi()
@@ -56,6 +75,7 @@ export function AppLayout() {
   const deconnexion = useDeconnexion()
   const detresses = useDetresses()
   const postes = usePostes()
+  const demandes = useDemandesEnAttente(moi.data?.role === 'admin')
   const enDetresse = detresses.data?.find((d) => !d.close_le)
   const precharger = usePrefetch()
   const { pathname } = useLocation()
@@ -72,7 +92,7 @@ export function AppLayout() {
   if (moi.isError) return <ErrorState error={moi.error} onRetry={() => moi.refetch()} retrying={moi.isFetching} />
   if (!moi.data) return <Navigate to="/connexion" replace />
 
-  const liens = moi.data.role === 'admin' ? [...LIENS, COMPTES] : LIENS
+  const liens = moi.data.role === 'admin' ? [...LIENS, ADMINISTRATION] : LIENS
   const monPoste = postes.data?.find((p) => p.prise?.profil_id === moi.data!.id)?.code
   const quitter = () => deconnexion.mutate(undefined, { onSettled: () => navigate('/connexion', { replace: true }) })
 
@@ -135,6 +155,7 @@ export function AppLayout() {
             >
               {ICONES[l.icone]()}
               {l.nom}
+              {l.to === '/admin' && <BadgeDemandes nombre={demandes} className="ml-auto" />}
             </NavLink>
           ))}
           <div className="flex-1" />
@@ -167,13 +188,14 @@ export function AppLayout() {
               end
               className={({ isActive }) =>
                 cn(
-                  'flex h-16 flex-1 flex-col items-center justify-center gap-1 text-[11px]',
+                  'relative flex h-16 flex-1 flex-col items-center justify-center gap-1 text-[11px]',
                   isActive ? 'font-[650] text-text' : 'font-medium text-text-faint',
                 )
               }
             >
               {ICONES[l.icone](22)}
               {l.court}
+              {l.to === '/admin' && <BadgeDemandes nombre={demandes} className="absolute top-1.5 left-1/2 ml-1" />}
             </NavLink>
           ))}
       </nav>
