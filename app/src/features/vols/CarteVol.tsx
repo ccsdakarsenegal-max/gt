@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Alerte, Button, Card } from '@/components/ui'
+import { Alerte, Button, Card, LienExterne } from '@/components/ui'
 import { Pastille } from '@/features/salle/Pastille'
 import { useChangerFpl } from '@/hooks/useSalle'
 import { cn } from '@/lib/cn'
+import { radarAvion } from '@/lib/radar'
 import { duree, heureZ, jourCourt } from '@/lib/temps'
 import {
   actionsPossibles,
@@ -143,6 +144,11 @@ export function CarteVol({ v, maintenant }: { v: Vol; maintenant: Date }) {
         <Button variant="ghost" aria-expanded={historique} onClick={() => setHistorique((o) => !o)}>
           Historique
         </Button>
+        {v.immatriculation && !annule && (
+          <LienExterne href={radarAvion(v.immatriculation)} className="col-span-2 bg-muted">
+            Voir sur le radar
+          </LienExterne>
+        )}
       </div>
       {fpl.isError && <Alerte>{fpl.error.message}</Alerte>}
       {historique && <HistoriqueVol volId={v.id} />}
