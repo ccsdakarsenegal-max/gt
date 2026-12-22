@@ -1,7 +1,8 @@
 import { Link, useOutletContext } from 'react-router-dom'
-import { Alerte, Card, QueryState, Skeleton } from '@/components/ui'
+import { Alerte, Card, LienExterne, QueryState, Skeleton } from '@/components/ui'
 import { useMaintenant } from '@/hooks/useMaintenant'
 import { usePostes, useRadios, useVols } from '@/hooks/useSalle'
+import { RADAR_DAKAR } from '@/lib/radar'
 import { jourCourt, signature } from '@/lib/temps'
 import { MonPoste } from '@/features/salle/MonPoste'
 import { Pastille } from '@/features/salle/Pastille'
@@ -134,6 +135,9 @@ export function TableauPage() {
         </div>
         {vols.isError && <Alerte>{vols.error.message}</Alerte>}
         {vols.data && <VolsActifs vols={vols.data} maintenant={maintenant} />}
+        <LienExterne href={RADAR_DAKAR} className="w-full bg-surface sm:w-auto">
+          Radar autour de Dakar
+        </LienExterne>
       </section>
 
       <QueryState
