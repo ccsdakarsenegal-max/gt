@@ -11,10 +11,7 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -35,6 +32,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+  # Job séparé : dans le même job, deploy-pages cherchait parfois le paquet avant que GitHub ne le liste.
+  # En cas d'échec, relancer seulement ce job (« Re-run failed jobs ») ne renvoie pas le paquet en double.
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
 
