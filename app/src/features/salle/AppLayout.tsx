@@ -18,6 +18,8 @@ const LIENS: Lien[] = [
   { to: '/radios', nom: 'Radios', court: 'Radios', icone: 'radios', mobile: false },
   { to: '/journal', nom: 'Main courante', court: 'Journal', icone: 'journal', mobile: true },
   { to: '/releve', nom: 'Relève', court: 'Relève', icone: 'releve', mobile: true },
+  { to: '/briefing', nom: 'Briefing', court: 'Briefing', icone: 'journal', mobile: false },
+  { to: '/feuille', nom: 'Feuille de route', court: 'Feuille', icone: 'poste', mobile: false },
 ]
 const ADMINISTRATION: Lien = { to: '/admin', nom: 'Administration', court: 'Admin', icone: 'comptes', mobile: true }
 
@@ -98,7 +100,7 @@ export function AppLayout() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-bg pb-[calc(84px+env(safe-area-inset-bottom))] md:pb-0">
-      <header className="sticky top-0 z-20 flex h-16 items-center gap-2.5 bg-surface px-4 md:gap-5 md:px-6">
+      <header className="print:hidden sticky top-0 z-20 flex h-16 items-center gap-2.5 bg-surface px-4 md:gap-5 md:px-6">
         <div
           aria-hidden
           className="grid size-8 place-items-center rounded-[9px] bg-brand font-mono text-xs font-bold text-brand-foreground"
@@ -127,7 +129,7 @@ export function AppLayout() {
         <NavLink
           to="/detresse"
           role="alert"
-          className="flex items-center justify-center gap-2 bg-danger px-4 py-2.5 text-center text-sm font-bold text-white hover:brightness-110"
+          className="print:hidden flex items-center justify-center gap-2 bg-danger px-4 py-2.5 text-center text-sm font-bold text-white hover:brightness-110"
         >
           <span aria-hidden className="battement size-2 shrink-0 rounded-full bg-white" />
           DÉTRESSE EN COURS depuis {heureZ(enDetresse.ouverte_le)} — ouvrir la check-list
@@ -137,7 +139,7 @@ export function AppLayout() {
       <div className="flex flex-1">
         <nav
           aria-label="Navigation principale"
-          className="sticky top-16 hidden h-[calc(100dvh-64px)] w-60 shrink-0 flex-col gap-0.5 bg-surface px-3 py-5 md:flex"
+          className="print:hidden sticky top-16 hidden h-[calc(100dvh-64px)] w-60 shrink-0 flex-col gap-0.5 bg-surface px-3 py-5 md:flex"
         >
           {liens.map((l) => (
             <NavLink
@@ -168,7 +170,7 @@ export function AppLayout() {
           </button>
         </nav>
 
-        <main className="min-w-0 flex-1 px-4 py-5 md:px-10 md:pt-8 md:pb-12">
+        <main className="min-w-0 flex-1 px-4 py-5 md:px-10 md:pt-8 md:pb-12 print:p-0">
           <div ref={contenu} className="max-w-[1180px]">
             <Outlet context={moi.data} />
           </div>
@@ -177,7 +179,7 @@ export function AppLayout() {
 
       <nav
         aria-label="Navigation principale"
-        className="fixed inset-x-0 bottom-0 z-20 flex bg-surface px-1 pb-[max(20px,env(safe-area-inset-bottom))] border-t border-border-strong md:hidden"
+        className="print:hidden fixed inset-x-0 bottom-0 z-20 flex bg-surface px-1 pb-[max(20px,env(safe-area-inset-bottom))] border-t border-border-strong md:hidden"
       >
         {liens
           .filter((l) => l.mobile)
