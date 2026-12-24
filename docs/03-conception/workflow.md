@@ -160,3 +160,9 @@ Les 4 points ci-dessous sont **validés tels que proposés**.
 - Vue `vols_suivis` : vols du jour UTC + tout vol non terminé d'un autre jour. Les anciens vols jamais clos réapparaissent donc : les clore une fois (Atterrir ou Annuler).
 - Clic erroné : « Historique » puis « Corriger la dernière action » (motif obligatoire, trace conservée, fonction `corriger_vol`).
 - Mise en ligne : 1) appliquer `008` sur Neon ; 2) rafraîchir le cache de schéma de la Data API ; 3) merger. Dans l'autre ordre, la liste des vols est en erreur.
+
+### 23/12/2026 — Feuille de route et briefing (migration 010, à appliquer avant la mise en ligne)
+
+- `/feuille` : axes (responsable, échéance, avancement, archivage) et notes d'action. Écriture : chef de salle et admin ; lecture : comptes actifs ; aucune suppression.
+- `/briefing` : synthèse du jour imprimable à partir des données déjà saisies.
+- Mise en ligne : 1) appliquer `010` sur Neon ; 2) rafraîchir le cache de schéma de la Data API ; 3) merger.
