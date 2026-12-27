@@ -2,10 +2,12 @@ import { createHashRouter, Navigate, RouterProvider } from 'react-router-dom'
 import { ErrorState } from '@/components/ui'
 import { AppLayout } from '@/features/salle/AppLayout'
 import { AdminPage } from '@/pages/AdminPage'
+import { BriefingPage } from '@/pages/BriefingPage'
 import { ConnexionPage } from '@/pages/ConnexionPage'
 import { DemandeAccesPage } from '@/pages/DemandeAccesPage'
 import { DemandeEnvoyeePage } from '@/pages/DemandeEnvoyeePage'
 import { DetressePage } from '@/pages/DetressePage'
+import { FeuillePage } from '@/pages/FeuillePage'
 import { JournalPage } from '@/pages/JournalPage'
 import { PostePage } from '@/pages/PostePage'
 import { RadiosPage } from '@/pages/RadiosPage'
@@ -32,6 +34,8 @@ const router = createHashRouter([
           { path: '/admin', element: <AdminPage /> },
           { path: '/detresse', element: <DetressePage /> },
           { path: '/releve', element: <RelevePage /> },
+          { path: '/briefing', element: <BriefingPage /> },
+          { path: '/feuille', element: <FeuillePage /> },
         ],
       },
       { path: '*', element: <Navigate to="/" replace /> },

@@ -3,7 +3,9 @@ import { Alerte, Card, LienExterne, QueryState, Skeleton } from '@/components/ui
 import { useMaintenant } from '@/hooks/useMaintenant'
 import { usePostes, useRadios, useVols } from '@/hooks/useSalle'
 import { RADAR_DAKAR } from '@/lib/radar'
+import { terrainsMeteo } from '@/lib/meteo'
 import { jourCourt, signature } from '@/lib/temps'
+import { MeteoTerrains } from '@/features/salle/MeteoTerrains'
 import { MonPoste } from '@/features/salle/MonPoste'
 import { Pastille } from '@/features/salle/Pastille'
 import { EtatPastille } from '@/features/vols/EtatPastille'
@@ -106,6 +108,15 @@ export function TableauPage() {
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-[650] tracking-[-0.02em]">Tableau de bord</h1>
+      {/* Sur téléphone, ces deux écrans ne sont pas dans la barre du bas. */}
+      <div className="flex gap-4 text-sm font-semibold underline md:hidden">
+        <Link to="/briefing" className="py-2">
+          Briefing du jour
+        </Link>
+        <Link to="/feuille" className="py-2">
+          Feuille de route
+        </Link>
+      </div>
 
       <div className="grid grid-cols-2 gap-3">
         <Compteur label="Postes armés" valeur={nbArmes === undefined ? '–' : `${nbArmes}/6`} to="/" />
@@ -138,6 +149,10 @@ export function TableauPage() {
         <LienExterne href={RADAR_DAKAR} className="w-full bg-surface sm:w-auto">
           Radar autour de Dakar
         </LienExterne>
+        <Card className="space-y-3">
+          <h2 className="text-base font-semibold">Météo (metar-taf.com)</h2>
+          <MeteoTerrains terrains={terrainsMeteo(vols.data)} />
+        </Card>
       </section>
 
       <QueryState
