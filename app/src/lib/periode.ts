@@ -64,3 +64,10 @@ export function decouper(b: Bornes): { pas: 'jour' | 'semaine' | 'mois'; tranche
   }
   return { pas, tranches }
 }
+
+/** Les 12 semaines entières finissant avec la période, sans dépasser la semaine en cours si la période la contient. */
+export function douzeSemaines(b: Bornes, aujourdhui: string) {
+  const fin = bornes('semaine', b.du <= aujourdhui && aujourdhui < b.au ? aujourdhui : b.au)
+  const periode = { du: ajouterJours(fin.du, -77), au: fin.au }
+  return { periode, semaines: decouper(periode).tranches }
+}

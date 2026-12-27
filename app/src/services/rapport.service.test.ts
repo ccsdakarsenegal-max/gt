@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { toutLire } from '@/lib/neon'
-import { bornes, decaler, decouper, erreurBornes, nbJours } from '@/lib/periode'
+import { bornes, decaler, decouper, douzeSemaines, erreurBornes, nbJours } from '@/lib/periode'
 import { heuresDeVol } from '@/lib/temps'
 import { VOL } from '@/test/vol'
 import { parJour } from './vols.service'
-import { preparerRapport, type NoteDatee } from './rapport.service'
+import { parEscadron, preparerRapport, type NoteDatee } from './rapport.service'
 
 const note = (n: Partial<NoteDatee>): NoteDatee => ({
   id: 'n',
@@ -50,6 +50,43 @@ describe('périodes', () => {
     expect(d.tranches[0]!.du).toBe(du)
     expect(d.tranches.at(-1)!.au).toBe(au)
     expect(d.tranches.reduce((s, t) => s + nbJours(t), 0)).toBe(nbJours({ du, au }))
+  })
+})
+
+describe('vols par escadron', () => {
+  it('douze semaines entières, arrêtées à la semaine en cours', () => {
+    const mois = douzeSemaines({ du: '2026-12-01', au: '2026-12-31' }, '2026-12-22')
+    expect(mois.periode).toEqual({ du: '2026-10-05', au: '2026-12-27' })
+    expect(mois.semaines).toHaveLength(12)
+    expect(mois.semaines.every((s) => nbJours(s) === 7)).toBe(true)
+    // période passée ou à venir : c'est sa dernière semaine qui compte
+    expect(douzeSemaines({ du: '2026-11-01', au: '2026-11-30' }, '2026-12-22').periode.au).toBe('2026-12-06')
+    expect(douzeSemaines({ du: '2027-01-04', au: '2027-01-10' }, '2026-12-22').periode.au).toBe('2027-01-10')
+  })
+
+  it('compte par semaine, sans les annulés, avec les escadrons à zéro et les anciens noms', () => {
+    const s = [
+      { du: '2026-12-14', au: '2026-12-20' },
+      { du: '2026-12-21', au: '2026-12-27' },
+    ]
+    const vol = (jour: string, escadron: string, phase: typeof VOL.phase = 'Atterri') => ({
+      ...VOL,
+      jour,
+      escadron,
+      phase,
+    })
+    const vols = [
+      vol('2026-12-20', 'CHASSE'),
+      vol('2026-12-21', 'CHASSE'),
+      vol('2026-12-27', 'CHASSE'),
+      vol('2026-12-27', 'CHASSE', 'Annulé'),
+      vol('2026-12-22', 'ANCIEN'),
+    ]
+    expect(parEscadron(vols, ['CHASSE', 'BAT'], s)).toEqual([
+      { nom: 'CHASSE', valeurs: [1, 2] },
+      { nom: 'BAT', valeurs: [0, 0] },
+      { nom: 'ANCIEN', valeurs: [0, 1] },
+    ])
   })
 })
 

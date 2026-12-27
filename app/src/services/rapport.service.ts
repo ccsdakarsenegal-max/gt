@@ -52,6 +52,16 @@ export function preparerRapport(d: DonneesRapport, b: Bornes, maintenant = new D
     })),
   }
 }
+
+/** Vols non annulés de chaque escadron, tranche par tranche. Un nom absent de la liste (renommé, masqué) reste compté. */
+export function parEscadron(vols: Vol[], proposes: string[], tranches: Bornes[]) {
+  const realises = vols.filter((v) => v.phase !== 'Annulé')
+  return [...new Set([...proposes, ...realises.map((v) => v.escadron)])].map((nom) => ({
+    nom,
+    valeurs: tranches.map((t) => realises.filter((v) => v.escadron === nom && dans(v.jour, t)).length),
+  }))
+}
+
 export type Rapport = ReturnType<typeof preparerRapport>
 
 export const rapportService = {

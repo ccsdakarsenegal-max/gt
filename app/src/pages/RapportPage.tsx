@@ -2,11 +2,12 @@ import type { ReactNode } from 'react'
 import { Alerte, Button, Card, QueryState, Skeleton, SkeletonText } from '@/components/ui'
 import { Barres } from '@/features/rapport/Barres'
 import { ChoixPeriode } from '@/features/rapport/ChoixPeriode'
+import { VolsParEscadron } from '@/features/rapport/VolsParEscadron'
 import { Pastille } from '@/features/salle/Pastille'
 import { useMaintenant } from '@/hooks/useMaintenant'
 import { usePeriode } from '@/hooks/usePeriode'
 import { useRapport } from '@/hooks/useRapport'
-import { libellePeriode } from '@/lib/periode'
+import { libellePeriode, type Bornes } from '@/lib/periode'
 import { heuresDeVol, heureZ, jourCourt } from '@/lib/temps'
 import { echue, noteOuverte } from '@/services/feuille.service'
 import { preparerRapport, type NoteDatee, type Rapport } from '@/services/rapport.service'
@@ -57,7 +58,7 @@ function ListeNotes({ notes, maintenant }: { notes: NoteDatee[]; maintenant: Dat
   )
 }
 
-function Contenu({ r, maintenant }: { r: Rapport; maintenant: Date }) {
+function Contenu({ r, dates, maintenant }: { r: Rapport; dates: Bornes; maintenant: Date }) {
   const barres = (champ: 'vols' | 'faites') =>
     r.tranches.map((t) => ({
       cle: t.du,
@@ -88,6 +89,8 @@ function Contenu({ r, maintenant }: { r: Rapport; maintenant: Date }) {
           <Barres titre={`Actions faites par ${r.pas}`} barres={barres('faites')} />
         </div>
       )}
+
+      <VolsParEscadron dates={dates} maintenant={maintenant} />
 
       <Rubrique titre="Échéances de la période" vide={!r.echeances.length}>
         <ListeNotes notes={r.echeances} maintenant={maintenant} />
@@ -200,7 +203,7 @@ export function RapportPage() {
         <Alerte>{p.erreur}</Alerte>
       ) : (
         <QueryState query={rapport} skeleton={<RapportPage.Skeleton />}>
-          {(d) => <Contenu r={preparerRapport(d, p.dates, maintenant)} maintenant={maintenant} />}
+          {(d) => <Contenu r={preparerRapport(d, p.dates, maintenant)} dates={p.dates} maintenant={maintenant} />}
         </QueryState>
       )}
     </div>
