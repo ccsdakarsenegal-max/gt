@@ -11,6 +11,7 @@ import { FeuillePage } from '@/pages/FeuillePage'
 import { JournalPage } from '@/pages/JournalPage'
 import { PostePage } from '@/pages/PostePage'
 import { RadiosPage } from '@/pages/RadiosPage'
+import { RapportPage } from '@/pages/RapportPage'
 import { RelevePage } from '@/pages/RelevePage'
 import { TableauPage } from '@/pages/TableauPage'
 import { VolsPage } from '@/pages/VolsPage'
@@ -36,6 +37,7 @@ const router = createHashRouter([
           { path: '/releve', element: <RelevePage /> },
           { path: '/briefing', element: <BriefingPage /> },
           { path: '/feuille', element: <FeuillePage /> },
+          { path: '/rapport', element: <RapportPage /> },
         ],
       },
       { path: '*', element: <Navigate to="/" replace /> },

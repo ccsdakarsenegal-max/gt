@@ -20,6 +20,7 @@ const LIENS: Lien[] = [
   { to: '/releve', nom: 'Relève', court: 'Relève', icone: 'releve', mobile: true },
   { to: '/briefing', nom: 'Briefing', court: 'Briefing', icone: 'journal', mobile: false },
   { to: '/feuille', nom: 'Feuille de route', court: 'Feuille', icone: 'poste', mobile: false },
+  { to: '/rapport', nom: 'Rapport', court: 'Rapport', icone: 'tableau', mobile: false },
 ]
 const ADMINISTRATION: Lien = { to: '/admin', nom: 'Administration', court: 'Admin', icone: 'comptes', mobile: true }
 

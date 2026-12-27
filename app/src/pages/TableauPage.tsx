@@ -108,13 +108,16 @@ export function TableauPage() {
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-[650] tracking-[-0.02em]">Tableau de bord</h1>
-      {/* Sur téléphone, ces deux écrans ne sont pas dans la barre du bas. */}
-      <div className="flex gap-4 text-sm font-semibold underline md:hidden">
+      {/* Sur téléphone, ces écrans ne sont pas dans la barre du bas. */}
+      <div className="flex flex-wrap gap-x-4 text-sm font-semibold underline md:hidden">
         <Link to="/briefing" className="py-2">
           Briefing du jour
         </Link>
         <Link to="/feuille" className="py-2">
           Feuille de route
+        </Link>
+        <Link to="/rapport" className="py-2">
+          Rapport
         </Link>
       </div>
 
