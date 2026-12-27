@@ -177,3 +177,9 @@ Les 4 points ci-dessous sont **validés tels que proposés**.
 
 - `/vols` : onglets En cours, Jour, Semaine, Mois, Période (même sélecteur que le rapport). Hors « En cours », tous les vols prévus sur la période, groupés par jour, terminés et annulés compris ; une ligne s'ouvre sur la fiche complète.
 - Un vol reporté apparaît à sa nouvelle date (la première reste écrite sur sa fiche).
+
+### 27/12/2026 — Vols par escadron et par semaine (dans le rapport, aucune migration)
+
+- `/rapport` : une courbe par escadron sur 12 semaines (lundi → dimanche), même échelle pour toutes ; choisir un escadron affiche sa courbe en grand avec les chiffres.
+- La dernière semaine est celle de la période choisie, ou la semaine en cours si la période la contient. Vols annulés non comptés, comme dans le reste du rapport.
+- Le compte suit le nom écrit sur le vol : un escadron renommé apparaît sous ses deux noms.
