@@ -7,8 +7,7 @@ import { escadronsProposes } from '@/services/escadrons.service'
 import { parEscadron } from '@/services/rapport.service'
 import { Courbe } from './Courbe'
 
-const ecart = (n: number) =>
-  n === 0 ? 'stable' : `${n > 0 ? '+' : '−'}${Math.abs(n)} / semaine d’avant`
+const ecart = (n: number) => (n === 0 ? 'stable' : `${n > 0 ? '+' : '−'}${Math.abs(n)} / semaine d’avant`)
 
 /** Vols de chaque escadron, semaine par semaine, sur les 12 semaines qui finissent avec la période choisie. */
 export function VolsParEscadron({ dates, maintenant }: { dates: Bornes; maintenant: Date }) {
