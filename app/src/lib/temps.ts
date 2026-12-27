@@ -14,5 +14,8 @@ export function duree(minutes: number): string {
   return `${Math.floor(h / 24)} j ${h % 24} h`
 }
 
+/** Cumul d'heures de vol, toujours en heures : « 48 h 00 », jamais « 2 j ». */
+export const heuresDeVol = (minutes: number) => `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')}`
+
 /** « 20/12 » à partir d'une date ISO (jour UTC). */
 export const jourCourt = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`

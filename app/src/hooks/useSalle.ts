@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { Bornes } from '@/lib/periode'
 import { adminService } from '@/services/admin.service'
 import { detresseService } from '@/services/detresse.service'
 import { releveService } from '@/services/releve.service'
@@ -57,6 +58,14 @@ export const useChangerFpl = () =>
   useEcriture((v: { id: string; fpl: Vol['fpl'] }) => volsService.changerFpl(v.id, v.fpl), cles.vols)
 export const useCorrigerVol = () =>
   useEcriture((v: { actionId: number; motif: string }) => volsService.corriger(v.actionId, v.motif), cles.vols)
+/** Vols d'une période ; `null` tant que les dates saisies sont invalides. Sous la clé « vols » : rafraîchi à chaque écriture. */
+export const useVolsPeriode = (b: Bornes | null) =>
+  useQuery({
+    queryKey: [...cles.vols, 'periode', b?.du, b?.au],
+    queryFn: () => volsService.periode(b!),
+    enabled: !!b,
+    refetchInterval: 60_000,
+  })
 // Sous la clé « vols » : toute écriture sur un vol rafraîchit aussi son historique ouvert.
 export const useHistoriqueVol = (id: string) =>
   useQuery({ queryKey: [...cles.vols, id], queryFn: () => volsService.historique(id), ...DIRECT })

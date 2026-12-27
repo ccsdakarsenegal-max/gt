@@ -20,3 +20,14 @@ export async function resultat<T>(requete: PromiseLike<{ data: unknown; error: u
   if (error) throw toAppError(error)
   return data as T
 }
+
+type Page = PromiseLike<{ data: unknown; error: unknown }>
+/** Lit toutes les lignes, page par page : la Data API peut plafonner une réponse sans le dire. */
+export async function toutLire<T>(page: (de: number, a: number) => Page): Promise<T[]> {
+  const lignes: T[] = []
+  for (;;) {
+    const lot = await resultat<T[]>(page(lignes.length, lignes.length + 499))
+    if (!lot.length) return lignes
+    lignes.push(...lot)
+  }
+}

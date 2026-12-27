@@ -1,8 +1,8 @@
 // Rapport d'activité sur une période : lecture seule, à partir des données déjà saisies (aucune table dédiée).
-import { requireNeon, resultat } from '@/lib/neon'
+import { requireNeon, toutLire } from '@/lib/neon'
 import { ajouterJours, decouper, type Bornes } from '@/lib/periode'
 import { echue, feuilleService, noteOuverte, trierNotes, type Axe, type Note } from './feuille.service'
-import { etatVol, tempsDeVol, type Vol } from './vols.service'
+import { etatVol, tempsTotal, volsService, type Vol } from './vols.service'
 
 export type NoteDatee = Note & { cree_le: string; maj_le: string }
 export type Evenement = { id: number; horodatage: string; texte: string }
@@ -25,16 +25,15 @@ export function preparerRapport(d: DonneesRapport, b: Bornes, maintenant = new D
   const echeances = d.notes
     .filter((n) => n.statut !== 'Abandonnée' && dans(n.echeance, b))
     .sort((x, y) => x.echeance!.localeCompare(y.echeance!))
-  // Sans les deux heures réelles, le temps de vol est inconnu : il n'est pas compté.
-  const chronometres = vols.filter((v) => v.phase === 'Atterri' && v.decolle_le && v.atterri_le)
+  const temps = tempsTotal(vols)
   const { pas, tranches } = decouper(b)
   return {
     vols: realises,
     annules: vols.length - realises.length,
     atterris: realises.filter((v) => etatVol(v, maintenant) === 'atterri').length,
     prioritaires: realises.filter((v) => v.tag === 'EVASAN' || v.tag === 'SAR'),
-    minutesDeVol: chronometres.reduce((s, v) => s + (tempsDeVol(v, maintenant) ?? 0), 0),
-    sansHeures: realises.filter((v) => v.phase === 'Atterri').length - chronometres.length,
+    minutesDeVol: temps.minutes,
+    sansHeures: temps.sansHeures,
     faites,
     creees: d.notes.filter((n) => dans(n.cree_le.slice(0, 10), b)).length,
     echeances,
@@ -55,34 +54,13 @@ export function preparerRapport(d: DonneesRapport, b: Bornes, maintenant = new D
 }
 export type Rapport = ReturnType<typeof preparerRapport>
 
-type Page = PromiseLike<{ data: unknown; error: unknown }>
-/** Lit toutes les lignes, page par page : la Data API peut plafonner une réponse sans le dire. */
-export async function toutLire<T>(page: (de: number, a: number) => Page): Promise<T[]> {
-  const lignes: T[] = []
-  for (;;) {
-    const lot = await resultat<T[]>(page(lignes.length, lignes.length + 499))
-    if (!lot.length) return lignes
-    lignes.push(...lot)
-  }
-}
-
 export const rapportService = {
   async charger(b: Bornes): Promise<DonneesRapport> {
     const db = requireNeon()
     const debut = `${b.du}T00:00:00Z`
     const fin = `${ajouterJours(b.au, 1)}T00:00:00Z`
     const [vols, notes, axes, evenements, detresses] = await Promise.all([
-      toutLire<Vol>((de, a) =>
-        db
-          .from('vols')
-          .select('*')
-          .gte('jour', b.du)
-          .lte('jour', b.au)
-          .order('jour')
-          .order('h_dep')
-          .order('id')
-          .range(de, a),
-      ),
+      volsService.periode(b),
       toutLire<NoteDatee>((de, a) =>
         db
           .from('notes')
