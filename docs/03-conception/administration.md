@@ -10,6 +10,7 @@ Date : 19/12/2026 · Code : `app/src/pages/AdminPage.tsx`, `app/src/features/adm
 | Comptes | Rechercher, filtrer, activer, refuser, désactiver, réactiver ; corriger grade, nom, unité ; confirmer, retirer ou ajouter une qualification ; rôle | Jamais son propre rôle ni statut ; jamais le matricule (c'est l'identifiant de connexion) |
 | Invitations | Créer, annuler, renouveler | Admin seulement ; 7 jours ; usage unique ; jamais le rôle admin ; refus si le matricule a déjà un compte |
 | Postes | Libérer un poste resté pris, motif obligatoire | Un admin ne peut ni armer ni mettre en défaut le poste d'un autre |
+| Escadrons (migration 011) | Ajouter, renommer, masquer ou réafficher un escadron de la liste « Nouveau vol » | Admin seulement ; pas de suppression ; pas de doublon ; toujours au moins un escadron proposé ; les vols déjà saisis gardent leur nom d'escadron |
 | Historique | Actions ci-dessus, par type et par recherche | Lu dans la main courante, entrées « auto » seulement (personne ne peut les imiter) |
 
 - Chaque action écrit en main courante. Le matricule d'une **invitation** y est masqué (2 derniers caractères) : toute la salle lit la main courante, et le matricule suffit pour utiliser l'invitation.

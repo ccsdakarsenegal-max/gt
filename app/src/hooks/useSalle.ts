@@ -3,6 +3,7 @@ import type { Bornes } from '@/lib/periode'
 import { adminService } from '@/services/admin.service'
 import { detresseService } from '@/services/detresse.service'
 import { releveService } from '@/services/releve.service'
+import { escadronsService } from '@/services/escadrons.service'
 import { journalService } from '@/services/journal.service'
 import { postesService } from '@/services/postes.service'
 import { radiosService, type EtatRadio } from '@/services/radios.service'
@@ -18,12 +19,15 @@ export const cles = {
   journal: ['journal'] as const,
   vols: ['vols'] as const,
   radios: ['radios'] as const,
+  escadrons: ['escadrons'] as const,
 }
 
 export const useMoi = () => useQuery({ queryKey: cles.moi, queryFn: sessionService.moi, staleTime: 60_000, retry: 0 })
 export const usePostes = () => useQuery({ queryKey: cles.postes, queryFn: postesService.lister, ...DIRECT })
 export const useJournal = () => useQuery({ queryKey: cles.journal, queryFn: () => journalService.lister(), ...DIRECT })
 export const useVols = () => useQuery({ queryKey: cles.vols, queryFn: () => volsService.suivis(), ...DIRECT })
+// Change rarement : pas de rafraîchissement toutes les 10 s.
+export const useEscadrons = () => useQuery({ queryKey: cles.escadrons, queryFn: escadronsService.lister })
 export const useRadios = () => useQuery({ queryKey: cles.radios, queryFn: radiosService.lister, ...DIRECT })
 
 /** Une écriture rafraîchit ce qu'elle touche + la main courante (entrées automatiques). */

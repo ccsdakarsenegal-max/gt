@@ -2,6 +2,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { adminService, type Categorie, type ChampsCompte, type Compte } from '@/services/admin.service'
 import type { CodePoste } from '@/services/auth.service'
+import { escadronsService } from '@/services/escadrons.service'
 import { cles } from './useSalle'
 
 const clesAdmin = {
@@ -54,3 +55,5 @@ export const useModifierCompte = () =>
 export const useInviter = () => useAction(adminService.inviter, clesAdmin.invitations)
 export const useBasculerInvitation = () => useAction(adminService.basculerInvitation, clesAdmin.invitations)
 export const useLibererPoste = () => useAction(adminService.libererPoste, cles.postes)
+export const useAjouterEscadron = () => useAction(escadronsService.ajouter, cles.escadrons)
+export const useModifierEscadron = () => useAction(escadronsService.modifier, cles.escadrons)

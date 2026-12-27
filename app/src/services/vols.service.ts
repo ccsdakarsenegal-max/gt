@@ -4,7 +4,6 @@ import { AppError } from '@/lib/errors'
 import { requireNeon, resultat, toutLire } from '@/lib/neon'
 import type { Bornes } from '@/lib/periode'
 
-export const ESCADRONS = ['TRANSPORT', 'CHASSE', 'BAT', 'BET', 'BAL', 'BAK', 'GND', 'Autre'] as const
 export const FPL = ['Reçu', 'Vérifié', 'Clos'] as const
 export const PHASES = ['À venir', 'Retardé', 'Décollé', 'Dérouté', 'Atterri', 'Annulé'] as const
 export const TAGS = ['', 'EVASAN', 'SAR', 'QRA', 'Entraînement'] as const
