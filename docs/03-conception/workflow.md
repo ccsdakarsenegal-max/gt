@@ -166,3 +166,9 @@ Les 4 points ci-dessous sont **validés tels que proposés**.
 - `/feuille` : axes (responsable, échéance, avancement, archivage) et notes d'action. Écriture : chef de salle et admin ; lecture : comptes actifs ; aucune suppression.
 - `/briefing` : synthèse du jour imprimable à partir des données déjà saisies.
 - Mise en ligne : 1) appliquer `010` sur Neon ; 2) rafraîchir le cache de schéma de la Data API ; 3) merger.
+
+### 27/12/2026 — Rapport d'activité (aucune migration)
+
+- `/rapport` : vue par jour, semaine (lundi → dimanche), mois ou période libre (un an au plus), en jours UTC. La période est dans l'adresse. Imprimable.
+- Contenu : vols, temps de vol, actions faites / échéances / retards, axes, EVASAN et SAR, détresses, événements importants. Tout vient des données déjà saisies.
+- Limites : une action est « faite » à la date de sa dernière modification ; l'avancement des axes et les retards sont ceux du jour, car la base ne garde pas leur historique.

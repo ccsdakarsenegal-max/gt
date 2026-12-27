@@ -30,7 +30,7 @@ export const echue = (echeance: string | null, maintenant = new Date()) =>
   !!echeance && echeance < maintenant.toISOString().slice(0, 10)
 
 /** À traiter d'abord : en retard, puis priorité haute, puis échéance la plus proche. */
-export function trierNotes(notes: Note[], maintenant = new Date()): Note[] {
+export function trierNotes<N extends Note>(notes: N[], maintenant = new Date()): N[] {
   const rang = (n: Note) => (noteOuverte(n) ? (echue(n.echeance, maintenant) ? 0 : n.haute ? 1 : 2) : 3)
   return [...notes].sort((a, b) => rang(a) - rang(b) || (a.echeance ?? '9999').localeCompare(b.echeance ?? '9999'))
 }
