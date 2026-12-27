@@ -172,3 +172,8 @@ Les 4 points ci-dessous sont **validés tels que proposés**.
 - `/rapport` : vue par jour, semaine (lundi → dimanche), mois ou période libre (un an au plus), en jours UTC. La période est dans l'adresse. Imprimable.
 - Contenu : vols, temps de vol, actions faites / échéances / retards, axes, EVASAN et SAR, détresses, événements importants. Tout vient des données déjà saisies.
 - Limites : une action est « faite » à la date de sa dernière modification ; l'avancement des axes et les retards sont ceux du jour, car la base ne garde pas leur historique.
+
+### 27/12/2026 — Historique des vols (aucune migration)
+
+- `/vols` : onglets En cours, Jour, Semaine, Mois, Période (même sélecteur que le rapport). Hors « En cours », tous les vols prévus sur la période, groupés par jour, terminés et annulés compris ; une ligne s'ouvre sur la fiche complète.
+- Un vol reporté apparaît à sa nouvelle date (la première reste écrite sur sa fiche).

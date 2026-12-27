@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import { toutLire } from '@/lib/neon'
 import { bornes, decaler, decouper, erreurBornes, nbJours } from '@/lib/periode'
+import { heuresDeVol } from '@/lib/temps'
 import { VOL } from '@/test/vol'
-import { preparerRapport, toutLire, type NoteDatee } from './rapport.service'
+import { parJour } from './vols.service'
+import { preparerRapport, type NoteDatee } from './rapport.service'
 
 const note = (n: Partial<NoteDatee>): NoteDatee => ({
   id: 'n',
@@ -100,5 +103,24 @@ describe('rapport', () => {
       error: null,
     }))
     expect(lu).toEqual(source)
+  })
+})
+
+describe('historique des vols', () => {
+  it('cumule les heures de vol en heures, même au-delà de deux jours', () => {
+    expect([0, 65, 2880].map(heuresDeVol)).toEqual(['0 h 00', '1 h 05', '48 h 00'])
+  })
+
+  it('regroupe par jour, le plus récent d’abord, puis par heure de départ', () => {
+    const vol = (id: string, jour: string, h_dep: string) => ({ ...VOL, id, jour, h_dep })
+    const l = parJour([
+      vol('a', '2026-12-14', '09:00:00'),
+      vol('b', '2026-12-15', '15:00:00'),
+      vol('c', '2026-12-15', '08:00:00'),
+    ])
+    expect(l.map(([j, v]) => [j, v.map((x) => x.id)])).toEqual([
+      ['2026-12-15', ['c', 'b']],
+      ['2026-12-14', ['a']],
+    ])
   })
 })

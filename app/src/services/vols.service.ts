@@ -1,7 +1,8 @@
 // Suivi des vols. Jamais supprimés : phase « Annulé ». Les transitions, les heures réelles, la main courante
 // et l'historique sont contrôlés et écrits par la base (migration 008) ; ici on prépare et on affiche.
 import { AppError } from '@/lib/errors'
-import { requireNeon, resultat } from '@/lib/neon'
+import { requireNeon, resultat, toutLire } from '@/lib/neon'
+import type { Bornes } from '@/lib/periode'
 
 export const ESCADRONS = ['TRANSPORT', 'CHASSE', 'BAT', 'BET', 'BAL', 'BAK', 'GND', 'Autre'] as const
 export const FPL = ['Reçu', 'Vérifié', 'Clos'] as const
@@ -116,6 +117,24 @@ export function tempsDeVol(v: Vol, maintenant = new Date()): number | null {
   return Math.max(0, Math.floor(ms / MIN))
 }
 
+/** Temps de vol cumulé des vols atterris. Sans les deux heures réelles, un vol est compté à part, jamais estimé. */
+export function tempsTotal(vols: Vol[]) {
+  const atterris = vols.filter((v) => v.phase === 'Atterri')
+  const connus = atterris.filter((v) => v.decolle_le && v.atterri_le)
+  return {
+    minutes: connus.reduce((s, v) => s + (tempsDeVol(v) ?? 0), 0),
+    sansHeures: atterris.length - connus.length,
+  }
+}
+
+/** Vols regroupés par jour, le plus récent d'abord ; dans un jour, par heure de départ. */
+export function parJour(vols: Vol[]): [string, Vol[]][] {
+  const jours = new Map<string, Vol[]>()
+  for (const v of [...vols].sort((a, b) => b.jour.localeCompare(a.jour) || a.h_dep.localeCompare(b.h_dep)))
+    jours.set(v.jour, [...(jours.get(v.jour) ?? []), v])
+  return [...jours]
+}
+
 /** À traiter d'abord : vols actifs par heure de départ, puis vols terminés. */
 export function trierVols(vols: Vol[]): Vol[] {
   const fini = (v: Vol) => Number(v.phase === 'Atterri' || v.phase === 'Annulé')
@@ -226,6 +245,21 @@ export const volsService = {
   /** Vols du jour + tout vol non terminé, quel que soit son jour (vue `vols_suivis`, heure du serveur). */
   async suivis(): Promise<Vol[]> {
     return trierVols(await resultat<Vol[]>(requireNeon().from('vols_suivis').select('*')))
+  },
+
+  /** Tous les vols prévus entre deux jours inclus, terminés et annulés compris. */
+  async periode(b: Bornes): Promise<Vol[]> {
+    return toutLire<Vol>((de, a) =>
+      requireNeon()
+        .from('vols')
+        .select('*')
+        .gte('jour', b.du)
+        .lte('jour', b.au)
+        .order('jour')
+        .order('h_dep')
+        .order('id')
+        .range(de, a),
+    )
   },
 
   async historique(volId: string): Promise<LigneHistorique[]> {

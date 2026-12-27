@@ -1,39 +1,16 @@
 import type { ReactNode } from 'react'
-import { useSearchParams } from 'react-router-dom'
 import { Alerte, Button, Card, QueryState, Skeleton, SkeletonText } from '@/components/ui'
 import { Barres } from '@/features/rapport/Barres'
 import { ChoixPeriode } from '@/features/rapport/ChoixPeriode'
 import { Pastille } from '@/features/salle/Pastille'
 import { useMaintenant } from '@/hooks/useMaintenant'
+import { usePeriode } from '@/hooks/usePeriode'
 import { useRapport } from '@/hooks/useRapport'
-import { bornes, decaler, erreurBornes, estJour, libellePeriode, VUES, type Bornes, type Vue } from '@/lib/periode'
-import { duree, heureZ, jourCourt } from '@/lib/temps'
+import { libellePeriode } from '@/lib/periode'
+import { heuresDeVol, heureZ, jourCourt } from '@/lib/temps'
 import { echue, noteOuverte } from '@/services/feuille.service'
 import { preparerRapport, type NoteDatee, type Rapport } from '@/services/rapport.service'
-import { ETATS, etatVol, jourUtc } from '@/services/vols.service'
-
-/** La période est dans l'adresse : elle survit au rechargement et le lien se partage. */
-function usePeriode() {
-  const [p, setP] = useSearchParams()
-  const vueLue = p.get('vue')
-  const vue: Vue = vueLue && Object.hasOwn(VUES, vueLue) ? (vueLue as Vue) : 'semaine'
-  const jour = p.get('jour')
-  const repere = estJour(jour) ? jour : jourUtc()
-  const libre = vue === 'periode'
-  const dates = libre ? { du: p.get('du') ?? '', au: p.get('au') ?? '' } : bornes(vue, repere)
-  const aller = (champs: Record<string, string>) => setP(champs, { replace: true })
-  return {
-    vue,
-    dates,
-    erreur: erreurBornes(dates),
-    changerVue: (v: Vue) =>
-      // Passer en période libre part des dates affichées ; revenir garde le début de la période.
-      aller(v === 'periode' ? { vue: v, ...dates } : { vue: v, jour: libre && estJour(dates.du) ? dates.du : repere }),
-    changerDates: (d: Partial<Bornes>) => aller({ vue, ...dates, ...d }),
-    decaler: libre ? undefined : (sens: 1 | -1) => aller({ vue, jour: decaler(vue, repere, sens) }),
-    aujourdhui: () => aller({ vue, jour: jourUtc() }),
-  }
-}
+import { ETATS, etatVol } from '@/services/vols.service'
 
 function Rubrique({ titre, vide, children }: { titre: string; vide: boolean; children: ReactNode }) {
   return (
@@ -98,7 +75,7 @@ function Contenu({ r, maintenant }: { r: Rapport; maintenant: Date }) {
         />
         <Chiffre
           nom="Temps de vol"
-          valeur={duree(r.minutesDeVol)}
+          valeur={heuresDeVol(r.minutesDeVol)}
           detail={r.sansHeures ? `${r.sansHeures} vol(s) sans heures réelles, non compté(s)` : 'vols atterris'}
         />
         <Chiffre nom="Actions faites" valeur={r.faites.length} detail={`${r.creees} créée(s) sur la période`} />

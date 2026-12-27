@@ -3,7 +3,10 @@ import { cn } from '@/lib/cn'
 import { VUES, type Vue } from '@/lib/periode'
 
 type Props = {
-  vue: Vue
+  /** `null` : l'onglet `direct` est ouvert, aucune date à choisir. */
+  vue: Vue | null
+  /** Premier onglet hors période (« En cours » sur la page Vols). */
+  direct?: { nom: string; onOuvrir: () => void }
   du: string
   au: string
   libelle: string
@@ -14,26 +17,34 @@ type Props = {
   onAujourdhui: () => void
 }
 
-/** Jour, semaine, mois ou dates libres. Une seule rangée au-dessus du rapport, 2 lignes sur téléphone. */
-export function ChoixPeriode({ vue, du, au, libelle, onVue, onDates, onDecaler, onAujourdhui }: Props) {
+/** Jour, semaine, mois ou dates libres. Partagé par le Rapport et l'historique des vols. */
+const onglet = (actif: boolean) =>
+  cn(
+    'grid h-11 place-items-center rounded-[9px] text-[13px] font-semibold sm:text-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand',
+    actif ? 'bg-brand text-brand-foreground' : 'hover:bg-muted',
+  )
+
+export function ChoixPeriode({ vue, direct, du, au, libelle, onVue, onDates, onDecaler, onAujourdhui }: Props) {
   return (
     <div className="space-y-3 print:hidden">
-      <fieldset className="grid grid-cols-4 gap-1 rounded-control bg-surface p-1 sm:max-w-md">
-        <legend className="sr-only">Durée du rapport</legend>
+      <fieldset
+        className={cn('grid gap-1 rounded-control bg-surface p-1 sm:max-w-lg', direct ? 'grid-cols-5' : 'grid-cols-4')}
+      >
+        <legend className="sr-only">Période affichée</legend>
+        {direct && (
+          <label className={onglet(vue === null)}>
+            <input type="radio" name="vue" className="sr-only" checked={vue === null} onChange={direct.onOuvrir} />
+            {direct.nom}
+          </label>
+        )}
         {(Object.keys(VUES) as Vue[]).map((v) => (
-          <label
-            key={v}
-            className={cn(
-              'grid h-11 place-items-center rounded-[9px] text-sm font-semibold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand',
-              v === vue ? 'bg-brand text-brand-foreground' : 'hover:bg-muted',
-            )}
-          >
+          <label key={v} className={onglet(v === vue)}>
             <input type="radio" name="vue" className="sr-only" checked={v === vue} onChange={() => onVue(v)} />
             {VUES[v]}
           </label>
         ))}
       </fieldset>
-      {onDecaler ? (
+      {vue === null ? null : onDecaler ? (
         <div className="flex items-center gap-2">
           <Button
             variant="secondary"
