@@ -6,13 +6,13 @@ import { CarteVol } from '@/features/vols/CarteVol'
 import { LigneVol } from '@/features/vols/LigneVol'
 import { useMaintenant } from '@/hooks/useMaintenant'
 import { usePeriode } from '@/hooks/usePeriode'
-import { useCreerVol, useVols, useVolsPeriode } from '@/hooks/useSalle'
+import { useCreerVol, useEscadrons, useVols, useVolsPeriode } from '@/hooks/useSalle'
 import { cn } from '@/lib/cn'
 import { libellePeriode, type Bornes } from '@/lib/periode'
 import { heuresDeVol } from '@/lib/temps'
+import { escadronsProposes } from '@/services/escadrons.service'
 import {
   compterEtats,
-  ESCADRONS,
   ETATS,
   etatVol,
   jourUtc,
@@ -36,6 +36,7 @@ const dateLongue = (jour: string) =>
 
 function FormulaireVol({ onFini }: { onFini: () => void }) {
   const creer = useCreerVol()
+  const escadrons = escadronsProposes(useEscadrons().data)
   const [erreurs, setErreurs] = useState<ReturnType<typeof validerVol>>({})
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -101,8 +102,8 @@ function FormulaireVol({ onFini }: { onFini: () => void }) {
             autoCapitalize="characters"
             error={erreurs.arrivee}
           />
-          <Select name="escadron" label="Escadron" defaultValue="TRANSPORT">
-            {ESCADRONS.map((e) => (
+          <Select name="escadron" label="Escadron">
+            {escadrons.map((e) => (
               <option key={e}>{e}</option>
             ))}
           </Select>

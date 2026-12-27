@@ -77,6 +77,7 @@ export const CATEGORIES = [
   ['comptes', 'Comptes'],
   ['invitations', 'Invitations'],
   ['postes', 'Postes'],
+  ['escadrons', 'Escadrons'],
 ] as const
 export type Categorie = (typeof CATEGORIES)[number][0]
 // Motifs ancrés sur le texte fixe de la base (« _ » = un caractère, codes de 2 ou 3 lettres) : un nom d'opérateur
@@ -85,6 +86,7 @@ export const MOTIFS: Record<Exclude<Categorie, 'tout'>, string[]> = {
   comptes: ['Compte %'],
   invitations: ['Invitation %'],
   postes: ['Poste __ libéré par %', 'Poste ___ libéré par %'],
+  escadrons: ['Escadron %'],
 }
 
 function exigerLigne(lignes: unknown[] | null) {

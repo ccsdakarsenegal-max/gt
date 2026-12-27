@@ -1,6 +1,7 @@
 import { Navigate, useOutletContext, useSearchParams } from 'react-router-dom'
 import { Skeleton } from '@/components/ui'
 import { Comptes, type FiltreStatut } from '@/features/admin/Comptes'
+import { Escadrons } from '@/features/admin/Escadrons'
 import { Historique } from '@/features/admin/Historique'
 import { Invitations } from '@/features/admin/Invitations'
 import { PostesTenus } from '@/features/admin/PostesTenus'
@@ -13,6 +14,7 @@ const ONGLETS = [
   ['comptes', 'Comptes'],
   ['invitations', 'Invitations'],
   ['postes', 'Postes'],
+  ['escadrons', 'Escadrons'],
   ['historique', 'Historique'],
 ] as const
 type Onglet = (typeof ONGLETS)[number][0]
@@ -87,15 +89,19 @@ function Administration({ moi }: { moi: Moi }) {
         />
       </div>
 
-      <nav aria-label="Sections d'administration" className="grid grid-cols-4 gap-1 rounded-card bg-surface p-1">
-        {ONGLETS.map(([o, nom]) => (
+      <nav
+        aria-label="Sections d'administration"
+        className="grid grid-cols-6 gap-1 rounded-card bg-surface p-1 md:grid-cols-5"
+      >
+        {ONGLETS.map(([o, nom], i) => (
           <button
             key={o}
             type="button"
             aria-current={o === onglet ? 'page' : undefined}
             onClick={() => aller(o)}
             className={cn(
-              'h-11 min-w-0 rounded-control text-[13px] font-semibold md:text-sm',
+              'h-11 min-w-0 rounded-control text-[13px] font-semibold md:col-span-1 md:text-sm',
+              i < 3 ? 'col-span-2' : 'col-span-3', // téléphone : 3 onglets puis 2
               o === onglet ? 'bg-brand text-brand-foreground' : 'text-text-soft hover:bg-muted',
             )}
           >
@@ -107,6 +113,7 @@ function Administration({ moi }: { moi: Moi }) {
       {onglet === 'comptes' && <Comptes moiId={moi.id} statut={statut} onStatut={(s) => aller('comptes', s)} />}
       {onglet === 'invitations' && <Invitations />}
       {onglet === 'postes' && <PostesTenus moiId={moi.id} />}
+      {onglet === 'escadrons' && <Escadrons />}
       {onglet === 'historique' && <Historique />}
     </div>
   )

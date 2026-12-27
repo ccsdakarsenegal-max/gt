@@ -4,6 +4,7 @@
 import { PGlite } from '@electric-sql/pglite'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { MOTIFS } from '@/services/admin.service'
+import { ESCADRONS_SECOURS } from '@/services/escadrons.service'
 
 const MIGRATIONS = import.meta.glob<string>('/db/migrations/*.sql', { query: '?raw', import: 'default', eager: true })
 const id = (n: number) => `00000000-0000-0000-0000-00000000000${n}`
@@ -205,5 +206,52 @@ describe('comptes', () => {
       'Compte O1 : qualification retirée FC, MC par Cne Admin',
       'Compte W1 : qualification confirmée AC par Cne Admin',
     ])
+  })
+})
+
+describe('escadrons', () => {
+  const ajouter = (qui: string, nom: string) => en(qui, 'insert into escadrons (nom) values ($1)', [nom])
+  const noms = async (qui: string) =>
+    (await en<{ nom: string }>(qui, 'select nom from escadrons where actif order by ordre, nom')).map((e) => e.nom)
+
+  it('l’admin ajoute, renomme et masque ; chaque action est tracée et retrouvée dans l’historique', async () => {
+    await ajouter(ADMIN, '  HELICO   1 ')
+    expect(await noms(OPERATEUR)).toEqual([...ESCADRONS_SECOURS.slice(0, -1), 'HELICO 1', 'Autre'])
+    await en(ADMIN, `update escadrons set nom = 'HELICO' where nom = 'HELICO 1'`)
+    await en(ADMIN, `update escadrons set actif = false where nom = 'HELICO'`)
+    await en(ADMIN, `update escadrons set actif = true where nom = 'HELICO'`)
+    const traces = [
+      'Escadron HELICO 1 ajouté par Cne Admin',
+      'Escadron HELICO renommé (avant : HELICO 1) par Cne Admin',
+      'Escadron HELICO masqué par Cne Admin',
+      'Escadron HELICO remis dans la liste par Cne Admin',
+    ]
+    expect(await journal()).toEqual(traces)
+    expect((await db.query('select 1 from journal where texte like any ($1)', [MOTIFS.escadrons])).rows).toHaveLength(4)
+  })
+
+  it('les autres lisent sans rien changer ; un compte en attente ne lit rien ; personne ne supprime', async () => {
+    for (const qui of [OPERATEUR, CHEF, ATTENTE]) {
+      await expect(ajouter(qui, 'PIRATE')).rejects.toThrow(/row-level security/)
+      expect(await en(qui, `update escadrons set nom = 'PIRATE' returning id`)).toHaveLength(0)
+    }
+    expect(await noms(ATTENTE)).toEqual([])
+    await expect(en(ADMIN, 'delete from escadrons')).rejects.toThrow(/permission denied/)
+  })
+
+  it('refuse un doublon (casse ignorée), un nom vide et le masquage du dernier', async () => {
+    await expect(ajouter(ADMIN, 'chasse')).rejects.toThrow(/escadrons_nom_sans_casse/)
+    await expect(ajouter(ADMIN, '   ')).rejects.toThrow(/2 à 30/)
+    await en(ADMIN, `update escadrons set actif = false where nom <> 'BAT'`)
+    await expect(en(ADMIN, `update escadrons set actif = false where nom = 'BAT'`)).rejects.toThrow(/au moins un/)
+  })
+
+  it('renommer un escadron ne réécrit pas les vols déjà saisis', async () => {
+    await en(
+      OPERATEUR,
+      `insert into vols (escadron, indicatif, depart, arrivee, h_dep) values ('CHASSE', 'FIC1', 'GOOY', 'GOBD', '10:00')`,
+    )
+    await en(ADMIN, `update escadrons set nom = 'CHASSE 2' where nom = 'CHASSE'`)
+    expect((await db.query('select escadron from vols')).rows).toEqual([{ escadron: 'CHASSE' }])
   })
 })
